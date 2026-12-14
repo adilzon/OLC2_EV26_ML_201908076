@@ -1,0 +1,630 @@
+{
+  "forma_train": {
+    "filas": 95912,
+    "columnas": 65
+  },
+  "duplicados_train": 0,
+  "nulos_train": {
+    "pacman_x": {
+      "nulos": 878,
+      "pct": 0.92
+    },
+    "pacman_y": {
+      "nulos": 1166,
+      "pct": 1.22
+    },
+    "vidas": {
+      "nulos": 1146,
+      "pct": 1.19
+    },
+    "puntuacion": {
+      "nulos": 883,
+      "pct": 0.92
+    },
+    "comida_restante": {
+      "nulos": 1167,
+      "pct": 1.22
+    },
+    "pildoras_restantes": {
+      "nulos": 2449,
+      "pct": 2.55
+    },
+    "dist_comida": {
+      "nulos": 3349,
+      "pct": 3.49
+    },
+    "movimientos_validos": {
+      "nulos": 1160,
+      "pct": 1.21
+    },
+    "fantasmas_cercanos": {
+      "nulos": 1887,
+      "pct": 1.97
+    },
+    "prob_mov_fantasma": {
+      "nulos": 1914,
+      "pct": 2.0
+    },
+    "agresividad": {
+      "nulos": 2077,
+      "pct": 2.17
+    },
+    "puntuacion_final": {
+      "nulos": 990,
+      "pct": 1.03
+    },
+    "volumen": {
+      "nulos": 1703,
+      "pct": 1.78
+    },
+    "resolucion": {
+      "nulos": 3910,
+      "pct": 4.08
+    },
+    "ghost_x_blinky": {
+      "nulos": 1161,
+      "pct": 1.21
+    },
+    "ghost_y_blinky": {
+      "nulos": 881,
+      "pct": 0.92
+    },
+    "ghost_x_pinky": {
+      "nulos": 1141,
+      "pct": 1.19
+    },
+    "ghost_y_pinky": {
+      "nulos": 859,
+      "pct": 0.9
+    },
+    "ghost_x_inky": {
+      "nulos": 1177,
+      "pct": 1.23
+    },
+    "ghost_y_inky": {
+      "nulos": 873,
+      "pct": 0.91
+    },
+    "ghost_x_clyde": {
+      "nulos": 1132,
+      "pct": 1.18
+    },
+    "ghost_y_clyde": {
+      "nulos": 832,
+      "pct": 0.87
+    },
+    "ev_ultimo_turno_evento": {
+      "nulos": 1071,
+      "pct": 1.12
+    }
+  },
+  "target": {
+    "conteos": {
+      "0": 64683,
+      "1": 31229
+    },
+    "porcentajes": {
+      "0": 67.44,
+      "1": 32.56
+    }
+  },
+  "descriptivas_numericas": {
+    "turno": {
+      "count": 95912.0,
+      "mean": 51.101,
+      "std": 37.082,
+      "min": 0.0,
+      "25%": 22.0,
+      "50%": 44.0,
+      "75%": 72.0,
+      "max": 179.0,
+      "skew": 0.869
+    },
+    "pacman_x": {
+      "count": 95034.0,
+      "mean": 3.182,
+      "std": 2.586,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 2.0,
+      "75%": 4.0,
+      "max": 13.0,
+      "skew": 1.697
+    },
+    "pacman_y": {
+      "count": 94746.0,
+      "mean": 3.053,
+      "std": 2.876,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 2.0,
+      "75%": 4.0,
+      "max": 11.0,
+      "skew": 1.373
+    },
+    "vidas": {
+      "count": 94766.0,
+      "mean": 2.13,
+      "std": 0.822,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 2.0,
+      "75%": 3.0,
+      "max": 3.0,
+      "skew": -0.245
+    },
+    "puntuacion": {
+      "count": 95029.0,
+      "mean": 255.295,
+      "std": 297.512,
+      "min": 0.0,
+      "25%": 40.0,
+      "50%": 140.0,
+      "75%": 380.0,
+      "max": 2100.0,
+      "skew": 1.83
+    },
+    "comida_restante": {
+      "count": 94745.0,
+      "mean": 67.372,
+      "std": 13.871,
+      "min": 1.0,
+      "25%": 60.0,
+      "50%": 72.0,
+      "75%": 78.0,
+      "max": 83.0,
+      "skew": -1.298
+    },
+    "pildoras_restantes": {
+      "count": 93463.0,
+      "mean": 3.23,
+      "std": 0.793,
+      "min": 0.0,
+      "25%": 3.0,
+      "50%": 3.0,
+      "75%": 4.0,
+      "max": 4.0,
+      "skew": -0.859
+    },
+    "tiempo_poder": {
+      "count": 95912.0,
+      "mean": 0.984,
+      "std": 2.811,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 13.0,
+      "skew": 2.947
+    },
+    "dist_comida": {
+      "count": 92563.0,
+      "mean": 2.829,
+      "std": 2.161,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 2.0,
+      "75%": 4.0,
+      "max": 23.0,
+      "skew": 1.989
+    },
+    "dist_pildora": {
+      "count": 95912.0,
+      "mean": 7.964,
+      "std": 4.574,
+      "min": -1.0,
+      "25%": 5.0,
+      "50%": 7.0,
+      "75%": 11.0,
+      "max": 33.0,
+      "skew": 0.932
+    },
+    "movimientos_validos": {
+      "count": 94752.0,
+      "mean": 2.016,
+      "std": 0.657,
+      "min": 1.0,
+      "25%": 2.0,
+      "50%": 2.0,
+      "75%": 2.0,
+      "max": 4.0,
+      "skew": 0.57
+    },
+    "dist_min_registrada": {
+      "count": 95912.0,
+      "mean": 6.474,
+      "std": 3.821,
+      "min": 0.0,
+      "25%": 4.0,
+      "50%": 6.0,
+      "75%": 9.0,
+      "max": 22.0,
+      "skew": 0.701
+    },
+    "fantasmas_cercanos": {
+      "count": 94025.0,
+      "mean": 0.534,
+      "std": 0.799,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 1.0,
+      "max": 4.0,
+      "skew": 1.487
+    },
+    "poder_activo": {
+      "count": 95912.0,
+      "mean": 0.14,
+      "std": 0.347,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 1.0,
+      "skew": 2.078
+    },
+    "prob_mov_fantasma": {
+      "count": 93998.0,
+      "mean": 0.678,
+      "std": 0.163,
+      "min": 0.5,
+      "25%": 0.5,
+      "50%": 0.7,
+      "75%": 0.9,
+      "max": 0.9,
+      "skew": 0.203
+    },
+    "agresividad": {
+      "count": 93835.0,
+      "mean": 0.738,
+      "std": 0.164,
+      "min": 0.55,
+      "25%": 0.55,
+      "50%": 0.75,
+      "75%": 0.95,
+      "max": 0.95,
+      "skew": 0.115
+    },
+    "ev_acum_total": {
+      "count": 95912.0,
+      "mean": 16.399,
+      "std": 15.209,
+      "min": 0.0,
+      "25%": 4.0,
+      "50%": 11.0,
+      "75%": 25.0,
+      "max": 91.0,
+      "skew": 1.255
+    },
+    "ev_acum_comida": {
+      "count": 95912.0,
+      "mean": 14.395,
+      "std": 13.912,
+      "min": 0.0,
+      "25%": 3.0,
+      "50%": 10.0,
+      "75%": 22.0,
+      "max": 82.0,
+      "skew": 1.279
+    },
+    "ev_acum_poder": {
+      "count": 95912.0,
+      "mean": 0.77,
+      "std": 0.794,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 4.0,
+      "skew": 0.859
+    },
+    "ev_acum_fantasma_comido": {
+      "count": 95912.0,
+      "mean": 0.364,
+      "std": 0.823,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 6.0,
+      "skew": 2.87
+    },
+    "ev_acum_muerte": {
+      "count": 95912.0,
+      "mean": 0.869,
+      "std": 0.822,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 1.0,
+      "75%": 2.0,
+      "max": 2.0,
+      "skew": 0.246
+    },
+    "ev_acum_puntos": {
+      "count": 95912.0,
+      "mean": 255.289,
+      "std": 297.385,
+      "min": 0.0,
+      "25%": 40.0,
+      "50%": 140.0,
+      "75%": 380.0,
+      "max": 2100.0,
+      "skew": 1.828
+    }
+  },
+  "por_mapa": [
+    {
+      "mapa_id": "M01",
+      "filas": 18503,
+      "partidas": 212,
+      "tasa_pierde_vida": 0.3393
+    },
+    {
+      "mapa_id": "M02",
+      "filas": 20071,
+      "partidas": 209,
+      "tasa_pierde_vida": 0.3084
+    },
+    {
+      "mapa_id": "M03",
+      "filas": 20566,
+      "partidas": 214,
+      "tasa_pierde_vida": 0.2979
+    },
+    {
+      "mapa_id": "M04",
+      "filas": 15642,
+      "partidas": 216,
+      "tasa_pierde_vida": 0.4029
+    },
+    {
+      "mapa_id": "M05",
+      "filas": 21130,
+      "partidas": 220,
+      "tasa_pierde_vida": 0.2998
+    }
+  ],
+  "por_estrategia": [
+    {
+      "estrategia": "aleatorio",
+      "filas": 21779,
+      "partidas": 273,
+      "tasa_pierde_vida": 0.374
+    },
+    {
+      "estrategia": "evasivo",
+      "filas": 27118,
+      "partidas": 276,
+      "tasa_pierde_vida": 0.2972
+    },
+    {
+      "estrategia": "hibrido",
+      "filas": 26890,
+      "partidas": 255,
+      "tasa_pierde_vida": 0.2689
+    },
+    {
+      "estrategia": "recolector",
+      "filas": 20125,
+      "partidas": 267,
+      "tasa_pierde_vida": 0.3873
+    }
+  ],
+  "cruce_mapa_estrategia": {
+    "aleatorio": {
+      "M01": 0.3791,
+      "M02": 0.2824,
+      "M03": 0.381,
+      "M04": 0.4233,
+      "M05": 0.4248
+    },
+    "evasivo": {
+      "M01": 0.301,
+      "M02": 0.2836,
+      "M03": 0.2521,
+      "M04": 0.4463,
+      "M05": 0.2712
+    },
+    "hibrido": {
+      "M01": 0.3035,
+      "M02": 0.3124,
+      "M03": 0.2194,
+      "M04": 0.3388,
+      "M05": 0.2075
+    },
+    "recolector": {
+      "M01": 0.4019,
+      "M02": 0.3657,
+      "M03": 0.3851,
+      "M04": 0.4219,
+      "M05": 0.3631
+    }
+  },
+  "frecuencias_categoricas": {
+    "mapa_id": {
+      "M05": 21130,
+      "M03": 20566,
+      "M02": 20071,
+      "M01": 18503,
+      "M04": 15642
+    },
+    "estrategia": {
+      "evasivo": 27118,
+      "hibrido": 26890,
+      "aleatorio": 21779,
+      "recolector": 20125
+    },
+    "direccion": {
+      "E": 35729,
+      "O": 24535,
+      "S": 21313,
+      "N": 14335
+    },
+    "resultado_final": {
+      "derrota": 86490,
+      "limite": 9092,
+      "victoria": 330
+    },
+    "tema_visual": {
+      "clasico": 32834,
+      "neon": 32000,
+      "azul": 31078
+    },
+    "resolucion": {
+      "1440p": 31515,
+      "1080p": 30477,
+      "720p": 30010,
+      "<NA>": 3910
+    },
+    "control": {
+      "mando": 51563,
+      "teclado": 44349
+    },
+    "idioma": {
+      "es": 32718,
+      "pt": 31601,
+      "en": 31593
+    },
+    "estado_fantasma_blinky": {
+      "normal": 82508,
+      "vulnerable": 13404
+    },
+    "estado_fantasma_pinky": {
+      "normal": 82508,
+      "vulnerable": 13404
+    },
+    "estado_fantasma_inky": {
+      "normal": 82508,
+      "vulnerable": 13404
+    },
+    "estado_fantasma_clyde": {
+      "normal": 82508,
+      "vulnerable": 13404
+    }
+  },
+  "top_correlaciones_target": {
+    "dist_min_registrada": -0.4645,
+    "fantasmas_cercanos": 0.423,
+    "poder_activo": -0.2179,
+    "tiempo_poder": -0.2163,
+    "prob_mov_fantasma": 0.1308,
+    "dist_comida": 0.1008,
+    "agresividad": 0.094,
+    "vidas": -0.0928,
+    "ev_acum_muerte": 0.0922,
+    "turno": 0.0873,
+    "ev_acum_comida": 0.0794,
+    "comida_restante": -0.0777,
+    "puntuacion": 0.0617,
+    "ev_acum_puntos": 0.0615,
+    "dist_pildora": 0.0571,
+    "ev_acum_fantasma_comido": 0.0368,
+    "ev_acum_poder": 0.0296,
+    "pildoras_restantes": -0.0293,
+    "movimientos_validos": -0.012
+  },
+  "pares_redundantes_r_ge_070": [
+    {
+      "var_1": "vidas",
+      "var_2": "ev_acum_muerte",
+      "pearson_r": -1.0
+    },
+    {
+      "var_1": "puntuacion",
+      "var_2": "ev_acum_puntos",
+      "pearson_r": 1.0
+    },
+    {
+      "var_1": "pildoras_restantes",
+      "var_2": "ev_acum_poder",
+      "pearson_r": -1.0
+    },
+    {
+      "var_1": "comida_restante",
+      "var_2": "ev_acum_comida",
+      "pearson_r": -0.9985
+    },
+    {
+      "var_1": "puntuacion",
+      "var_2": "ev_acum_fantasma_comido",
+      "pearson_r": 0.8774
+    },
+    {
+      "var_1": "ev_acum_fantasma_comido",
+      "var_2": "ev_acum_puntos",
+      "pearson_r": 0.8773
+    },
+    {
+      "var_1": "tiempo_poder",
+      "var_2": "poder_activo",
+      "pearson_r": 0.8685
+    },
+    {
+      "var_1": "puntuacion",
+      "var_2": "ev_acum_comida",
+      "pearson_r": 0.8658
+    },
+    {
+      "var_1": "ev_acum_comida",
+      "var_2": "ev_acum_puntos",
+      "pearson_r": 0.8658
+    },
+    {
+      "var_1": "puntuacion",
+      "var_2": "comida_restante",
+      "pearson_r": -0.8642
+    },
+    {
+      "var_1": "comida_restante",
+      "var_2": "ev_acum_puntos",
+      "pearson_r": -0.8642
+    },
+    {
+      "var_1": "puntuacion",
+      "var_2": "ev_acum_poder",
+      "pearson_r": 0.8205
+    },
+    {
+      "var_1": "ev_acum_poder",
+      "var_2": "ev_acum_puntos",
+      "pearson_r": 0.8204
+    },
+    {
+      "var_1": "puntuacion",
+      "var_2": "pildoras_restantes",
+      "pearson_r": -0.8202
+    },
+    {
+      "var_1": "pildoras_restantes",
+      "var_2": "ev_acum_puntos",
+      "pearson_r": -0.8201
+    },
+    {
+      "var_1": "ev_acum_comida",
+      "var_2": "ev_acum_poder",
+      "pearson_r": 0.7896
+    },
+    {
+      "var_1": "pildoras_restantes",
+      "var_2": "ev_acum_comida",
+      "pearson_r": -0.7895
+    },
+    {
+      "var_1": "comida_restante",
+      "var_2": "ev_acum_poder",
+      "pearson_r": -0.7816
+    },
+    {
+      "var_1": "comida_restante",
+      "var_2": "pildoras_restantes",
+      "pearson_r": 0.7815
+    }
+  ],
+  "figuras_generadas": [
+    "01_distribucion_pierde_vida.png",
+    "02_riesgo_por_mapa_y_estrategia.png",
+    "03_distribucion_variables_clave.png",
+    "04_correlaciones_numericas.png",
+    "05_boxplots_variables_clave.png"
+  ]
+}
