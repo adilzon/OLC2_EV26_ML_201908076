@@ -1,0 +1,13 @@
+etapa,modelo,n_features,cv_acc,cv_prec,cv_rec,cv_f1,cv_roc_auc,val_acc,val_prec,val_rec,val_f1,val_roc_auc,tiempo_fit_seg,configuracion
+1. Preproc. básico,LogisticRegression,48,0.8204,0.7401,0.691,0.7147,0.8922,0.8212,0.7578,0.6673,0.7096,0.8942,5.092,"{""C"": 1.0, ""class_weight"": null, ""max_iter"": 1000}"
+1. Preproc. básico,DecisionTree,48,0.8035,0.7122,0.6657,0.6881,0.8681,0.8153,0.7394,0.6732,0.7048,0.8816,2.603,"{""max_depth"": 10, ""min_samples_leaf"": 20, ""max_leaf_nodes"": 256}"
+1. Preproc. básico,RandomForest,48,0.8196,0.7661,0.642,0.6986,0.8894,0.8192,0.7709,0.6373,0.6978,0.8907,5.695,"{""n_estimators"": 100, ""max_depth"": 14, ""max_leaf_nodes"": 512, ""min_samples_leaf"": 10}"
+2. Limpieza ampliada,LogisticRegression,48,0.8227,0.7451,0.6921,0.7176,0.8943,0.8227,0.7617,0.6676,0.7115,0.897,1.238,"{""C"": 1.0, ""class_weight"": null, ""max_iter"": 1000}"
+2. Limpieza ampliada,DecisionTree,48,0.8072,0.7126,0.684,0.698,0.8762,0.8159,0.7382,0.6784,0.7071,0.8884,1.594,"{""max_depth"": 10, ""min_samples_leaf"": 20, ""max_leaf_nodes"": 256}"
+2. Limpieza ampliada,RandomForest,48,0.8275,0.7601,0.6869,0.7216,0.8978,0.8296,0.773,0.6792,0.7231,0.9004,3.855,"{""n_estimators"": 100, ""max_depth"": 14, ""max_leaf_nodes"": 512, ""min_samples_leaf"": 10}"
+3. Selección features,LogisticRegression,28,0.8205,0.7416,0.6887,0.7141,0.8926,0.8216,0.7608,0.6641,0.7092,0.8961,0.874,"{""C"": 1.0, ""class_weight"": null, ""max_iter"": 1000}"
+3. Selección features,DecisionTree,28,0.8079,0.7131,0.6862,0.6993,0.8762,0.8185,0.7367,0.6939,0.7147,0.8903,0.909,"{""max_depth"": 10, ""min_samples_leaf"": 20, ""max_leaf_nodes"": 256}"
+3. Selección features,RandomForest,28,0.8305,0.7618,0.6975,0.7282,0.9011,0.8317,0.7718,0.6902,0.7287,0.9048,3.109,"{""n_estimators"": 100, ""max_depth"": 14, ""max_leaf_nodes"": 512, ""min_samples_leaf"": 10}"
+4. Ing. features + ajuste,LogisticRegression,51,0.8075,0.6626,0.8335,0.7383,0.8968,0.816,0.6826,0.8193,0.7447,0.8987,1.51,"{""C"": 0.25, ""class_weight"": ""balanced"", ""max_iter"": 1000}"
+4. Ing. features + ajuste,DecisionTree,51,0.8041,0.7317,0.6293,0.6766,0.8765,0.8125,0.7492,0.6428,0.6919,0.8866,1.452,"{""max_depth"": 8, ""min_samples_leaf"": 20, ""max_leaf_nodes"": 128}"
+4. Ing. features + ajuste,RandomForest,51,0.8333,0.7633,0.7074,0.7342,0.904,0.8381,0.7786,0.7066,0.7408,0.9095,10.148,"{""n_estimators"": 200, ""max_depth"": 18, ""max_leaf_nodes"": 1500, ""min_samples_leaf"": 5}"
