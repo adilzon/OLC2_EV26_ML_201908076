@@ -1,0 +1,596 @@
+{
+  "info_carga": {
+    "games": {
+      "archivo": "games.csv",
+      "filas_iniciales": 1575,
+      "columnas_iniciales": 11,
+      "columnas": [
+        "partida_id",
+        "mapa_id",
+        "estrategia",
+        "prob_mov_fantasma",
+        "agresividad",
+        "vidas_iniciales",
+        "turnos_finales",
+        "puntuacion_final",
+        "vidas_finales",
+        "resultado_final",
+        "semilla_simulacion"
+      ],
+      "columnas_adicionales": []
+    },
+    "pacman_states": {
+      "archivo": "pacman_states.csv",
+      "filas_iniciales": 142381,
+      "columnas_iniciales": 18,
+      "columnas": [
+        "partida_id",
+        "turno",
+        "mapa_id",
+        "pacman_x",
+        "pacman_y",
+        "direccion",
+        "vidas",
+        "puntuacion",
+        "comida_restante",
+        "pildoras_restantes",
+        "tiempo_poder",
+        "dist_comida",
+        "dist_pildora",
+        "movimientos_validos",
+        "dist_min_registrada",
+        "fantasmas_cercanos",
+        "poder_activo",
+        "pierde_vida"
+      ],
+      "columnas_adicionales": []
+    },
+    "ghost_states": {
+      "archivo": "ghost_states.csv",
+      "filas_iniciales": 569524,
+      "columnas_iniciales": 7,
+      "columnas": [
+        "partida_id",
+        "turno",
+        "fantasma",
+        "ghost_x",
+        "ghost_y",
+        "direccion_fantasma",
+        "estado_fantasma"
+      ],
+      "columnas_adicionales": []
+    },
+    "game_events": {
+      "archivo": "game_events.csv",
+      "filas_iniciales": 40393,
+      "columnas_iniciales": 6,
+      "columnas": [
+        "partida_id",
+        "turno_evento",
+        "evento_id",
+        "evento",
+        "actor",
+        "valor"
+      ],
+      "columnas_adicionales": []
+    },
+    "game_metadata": {
+      "archivo": "game_metadata.csv",
+      "filas_iniciales": 1575,
+      "columnas_iniciales": 8,
+      "columnas": [
+        "partida_id",
+        "tema_visual",
+        "volumen",
+        "resolucion",
+        "control",
+        "codigo_sesion",
+        "ruido_aleatorio",
+        "idioma"
+      ],
+      "columnas_adicionales": []
+    },
+    "maze_layouts": {
+      "archivo": "maze_layouts.json",
+      "version": 1,
+      "coordenadas": "x=columna,y=fila, origen 0",
+      "cantidad_mapas": 5
+    }
+  },
+  "auditoria_tablas": {
+    "games": {
+      "nombre": "games",
+      "clave_logica": [
+        "partida_id"
+      ],
+      "filas_iniciales": 1575,
+      "columnas": 11,
+      "filas_duplicadas_exactas": 45,
+      "filas_post_dedup_exacta": 1530,
+      "filas_en_conflicto_clave_bruto": 90,
+      "filas_en_conflicto_clave_post_dedup": 0,
+      "clave_unica_post_dedup": true,
+      "tipos_datos": {
+        "partida_id": "int64",
+        "mapa_id": "str",
+        "estrategia": "str",
+        "prob_mov_fantasma": "float64",
+        "agresividad": "float64",
+        "vidas_iniciales": "int64",
+        "turnos_finales": "int64",
+        "puntuacion_final": "int64",
+        "vidas_finales": "int64",
+        "resultado_final": "str",
+        "semilla_simulacion": "int64"
+      },
+      "nulos_bruto": {
+        "partida_id": 0,
+        "mapa_id": 0,
+        "estrategia": 0,
+        "prob_mov_fantasma": 0,
+        "agresividad": 40,
+        "vidas_iniciales": 0,
+        "turnos_finales": 0,
+        "puntuacion_final": 0,
+        "vidas_finales": 0,
+        "resultado_final": 0,
+        "semilla_simulacion": 0
+      },
+      "nulos_post_dedup": {
+        "partida_id": 0,
+        "mapa_id": 0,
+        "estrategia": 0,
+        "prob_mov_fantasma": 0,
+        "agresividad": 38,
+        "vidas_iniciales": 0,
+        "turnos_finales": 0,
+        "puntuacion_final": 0,
+        "vidas_finales": 0,
+        "resultado_final": 0,
+        "semilla_simulacion": 0
+      },
+      "observaciones_crudas_para_fase2": {
+        "estrategia": [
+          "61 valores con espacios iniciales/finales",
+          "variantes de mayúsculas/minúsculas o espacios"
+        ]
+      }
+    },
+    "pacman_states": {
+      "nombre": "pacman_states",
+      "clave_logica": [
+        "partida_id",
+        "turno"
+      ],
+      "filas_iniciales": 142381,
+      "columnas": 18,
+      "filas_duplicadas_exactas": 4147,
+      "filas_post_dedup_exacta": 138234,
+      "filas_en_conflicto_clave_bruto": 8294,
+      "filas_en_conflicto_clave_post_dedup": 0,
+      "clave_unica_post_dedup": true,
+      "tipos_datos": {
+        "partida_id": "int64",
+        "turno": "int64",
+        "mapa_id": "str",
+        "pacman_x": "int64",
+        "pacman_y": "float64",
+        "direccion": "str",
+        "vidas": "int64",
+        "puntuacion": "int64",
+        "comida_restante": "int64",
+        "pildoras_restantes": "float64",
+        "tiempo_poder": "str",
+        "dist_comida": "float64",
+        "dist_pildora": "str",
+        "movimientos_validos": "int64",
+        "dist_min_registrada": "str",
+        "fantasmas_cercanos": "float64",
+        "poder_activo": "str",
+        "pierde_vida": "int64"
+      },
+      "nulos_bruto": {
+        "partida_id": 0,
+        "turno": 0,
+        "mapa_id": 0,
+        "pacman_x": 0,
+        "pacman_y": 1706,
+        "direccion": 0,
+        "vidas": 0,
+        "puntuacion": 0,
+        "comida_restante": 0,
+        "pildoras_restantes": 3547,
+        "tiempo_poder": 0,
+        "dist_comida": 4977,
+        "dist_pildora": 0,
+        "movimientos_validos": 0,
+        "dist_min_registrada": 0,
+        "fantasmas_cercanos": 2855,
+        "poder_activo": 0,
+        "pierde_vida": 0
+      },
+      "nulos_post_dedup": {
+        "partida_id": 0,
+        "turno": 0,
+        "mapa_id": 0,
+        "pacman_x": 0,
+        "pacman_y": 1658,
+        "direccion": 0,
+        "vidas": 0,
+        "puntuacion": 0,
+        "comida_restante": 0,
+        "pildoras_restantes": 3455,
+        "tiempo_poder": 0,
+        "dist_comida": 4838,
+        "dist_pildora": 0,
+        "movimientos_validos": 0,
+        "dist_min_registrada": 0,
+        "fantasmas_cercanos": 2764,
+        "poder_activo": 0,
+        "pierde_vida": 0
+      },
+      "observaciones_crudas_para_fase2": {
+        "direccion": [
+          "5529 valores con espacios iniciales/finales",
+          "variantes de mayúsculas/minúsculas o espacios"
+        ]
+      }
+    },
+    "ghost_states": {
+      "nombre": "ghost_states",
+      "clave_logica": [
+        "partida_id",
+        "turno",
+        "fantasma"
+      ],
+      "filas_iniciales": 569524,
+      "columnas": 7,
+      "filas_duplicadas_exactas": 16588,
+      "filas_post_dedup_exacta": 552936,
+      "filas_en_conflicto_clave_bruto": 33176,
+      "filas_en_conflicto_clave_post_dedup": 0,
+      "clave_unica_post_dedup": true,
+      "tipos_datos": {
+        "partida_id": "int64",
+        "turno": "int64",
+        "fantasma": "str",
+        "ghost_x": "float64",
+        "ghost_y": "int64",
+        "direccion_fantasma": "str",
+        "estado_fantasma": "str"
+      },
+      "nulos_bruto": {
+        "partida_id": 0,
+        "turno": 0,
+        "fantasma": 0,
+        "ghost_x": 6846,
+        "ghost_y": 0,
+        "direccion_fantasma": 0,
+        "estado_fantasma": 0
+      },
+      "nulos_post_dedup": {
+        "partida_id": 0,
+        "turno": 0,
+        "fantasma": 0,
+        "ghost_x": 6635,
+        "ghost_y": 0,
+        "direccion_fantasma": 0,
+        "estado_fantasma": 0
+      },
+      "observaciones_crudas_para_fase2": {
+        "direccion_fantasma": [
+          "19352 valores con espacios iniciales/finales",
+          "variantes de mayúsculas/minúsculas o espacios"
+        ],
+        "estado_fantasma": [
+          "variantes de mayúsculas/minúsculas o espacios"
+        ]
+      }
+    },
+    "game_events": {
+      "nombre": "game_events",
+      "clave_logica": [
+        "partida_id",
+        "evento_id"
+      ],
+      "filas_iniciales": 40393,
+      "columnas": 6,
+      "filas_duplicadas_exactas": 1176,
+      "filas_post_dedup_exacta": 39217,
+      "filas_en_conflicto_clave_bruto": 2352,
+      "filas_en_conflicto_clave_post_dedup": 0,
+      "clave_unica_post_dedup": true,
+      "tipos_datos": {
+        "partida_id": "int64",
+        "turno_evento": "int64",
+        "evento_id": "int64",
+        "evento": "str",
+        "actor": "str",
+        "valor": "str"
+      },
+      "nulos_bruto": {
+        "partida_id": 0,
+        "turno_evento": 0,
+        "evento_id": 0,
+        "evento": 0,
+        "actor": 0,
+        "valor": 0
+      },
+      "nulos_post_dedup": {
+        "partida_id": 0,
+        "turno_evento": 0,
+        "evento_id": 0,
+        "evento": 0,
+        "actor": 0,
+        "valor": 0
+      },
+      "observaciones_crudas_para_fase2": {
+        "actor": [
+          "784 valores con espacios iniciales/finales",
+          "variantes de mayúsculas/minúsculas o espacios"
+        ]
+      }
+    },
+    "game_metadata": {
+      "nombre": "game_metadata",
+      "clave_logica": [
+        "partida_id"
+      ],
+      "filas_iniciales": 1575,
+      "columnas": 8,
+      "filas_duplicadas_exactas": 45,
+      "filas_post_dedup_exacta": 1530,
+      "filas_en_conflicto_clave_bruto": 90,
+      "filas_en_conflicto_clave_post_dedup": 0,
+      "clave_unica_post_dedup": true,
+      "tipos_datos": {
+        "partida_id": "int64",
+        "tema_visual": "str",
+        "volumen": "int64",
+        "resolucion": "str",
+        "control": "str",
+        "codigo_sesion": "int64",
+        "ruido_aleatorio": "float64",
+        "idioma": "str"
+      },
+      "nulos_bruto": {
+        "partida_id": 0,
+        "tema_visual": 0,
+        "volumen": 0,
+        "resolucion": 62,
+        "control": 0,
+        "codigo_sesion": 0,
+        "ruido_aleatorio": 0,
+        "idioma": 0
+      },
+      "nulos_post_dedup": {
+        "partida_id": 0,
+        "tema_visual": 0,
+        "volumen": 0,
+        "resolucion": 61,
+        "control": 0,
+        "codigo_sesion": 0,
+        "ruido_aleatorio": 0,
+        "idioma": 0
+      },
+      "observaciones_crudas_para_fase2": {
+        "tema_visual": [
+          "45 valores con espacios iniciales/finales",
+          "variantes de mayúsculas/minúsculas o espacios"
+        ]
+      }
+    }
+  },
+  "auditoria_mapas": {
+    "version": 1,
+    "cantidad_mapas": 5,
+    "claves_mapa_unicas": true,
+    "mapa_ids": [
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M05"
+    ],
+    "todos_15x13_validos": true,
+    "detalle_mapas": [
+      {
+        "mapa_id": "M01",
+        "ancho": 15,
+        "alto": 13,
+        "num_filas": 13,
+        "longitudes_filas": [
+          15
+        ],
+        "dimensiones_validas_15x13": true,
+        "celdas_transitables": 92,
+        "num_pildoras": 4,
+        "fantasmas_inicio": [
+          "Blinky",
+          "Clyde",
+          "Inky",
+          "Pinky"
+        ]
+      },
+      {
+        "mapa_id": "M02",
+        "ancho": 15,
+        "alto": 13,
+        "num_filas": 13,
+        "longitudes_filas": [
+          15
+        ],
+        "dimensiones_validas_15x13": true,
+        "celdas_transitables": 90,
+        "num_pildoras": 4,
+        "fantasmas_inicio": [
+          "Blinky",
+          "Clyde",
+          "Inky",
+          "Pinky"
+        ]
+      },
+      {
+        "mapa_id": "M03",
+        "ancho": 15,
+        "alto": 13,
+        "num_filas": 13,
+        "longitudes_filas": [
+          15
+        ],
+        "dimensiones_validas_15x13": true,
+        "celdas_transitables": 90,
+        "num_pildoras": 4,
+        "fantasmas_inicio": [
+          "Blinky",
+          "Clyde",
+          "Inky",
+          "Pinky"
+        ]
+      },
+      {
+        "mapa_id": "M04",
+        "ancho": 15,
+        "alto": 13,
+        "num_filas": 13,
+        "longitudes_filas": [
+          15
+        ],
+        "dimensiones_validas_15x13": true,
+        "celdas_transitables": 91,
+        "num_pildoras": 4,
+        "fantasmas_inicio": [
+          "Blinky",
+          "Clyde",
+          "Inky",
+          "Pinky"
+        ]
+      },
+      {
+        "mapa_id": "M05",
+        "ancho": 15,
+        "alto": 13,
+        "num_filas": 13,
+        "longitudes_filas": [
+          15
+        ],
+        "dimensiones_validas_15x13": true,
+        "celdas_transitables": 91,
+        "num_pildoras": 4,
+        "fantasmas_inicio": [
+          "Blinky",
+          "Clyde",
+          "Inky",
+          "Pinky"
+        ]
+      }
+    ]
+  },
+  "integridad_referencial": {
+    "partidas_unicas": {
+      "games": 1530,
+      "pacman_states": 1530,
+      "ghost_states": 1530,
+      "game_events": 1530,
+      "game_metadata": 1530
+    },
+    "huerfanos_partida_id": {
+      "pacman_sin_games": 0,
+      "games_sin_pacman": 0,
+      "metadata_sin_games": 0,
+      "games_sin_metadata": 0,
+      "ghosts_sin_pacman": 0,
+      "pacman_sin_ghosts": 0,
+      "events_sin_games": 0,
+      "games_sin_events": 0
+    },
+    "estados_partida_turno": {
+      "pacman_states_unicos": 138234,
+      "ghost_states_pares_unicos": 138234,
+      "ghosts_sin_estado_pacman": 0,
+      "estados_pacman_sin_ghosts": 0,
+      "fantasmas_por_estado_distribucion": {
+        "4": 138234
+      }
+    },
+    "integridad_mapas": {
+      "mapas_en_games_fuera_de_json": [],
+      "mapas_en_pacman_fuera_de_json": [],
+      "inconsistencias_mapa_pacman_vs_games": 0
+    }
+  },
+  "auditoria_fantasmas": {
+    "filas_entrada_dedup": 552936,
+    "valores_fantasma_crudos": {
+      "Blinky": 138234,
+      "Clyde": 138234,
+      "Inky": 138234,
+      "Pinky": 138234
+    },
+    "valores_fantasma_no_mapeados": 0,
+    "conflictos_clave_normalizada": 0,
+    "filas_salida_pivotada": 138234,
+    "columnas_generadas": [
+      "ghost_x_blinky",
+      "ghost_y_blinky",
+      "direccion_fantasma_blinky",
+      "estado_fantasma_blinky",
+      "ghost_x_pinky",
+      "ghost_y_pinky",
+      "direccion_fantasma_pinky",
+      "estado_fantasma_pinky",
+      "ghost_x_inky",
+      "ghost_y_inky",
+      "direccion_fantasma_inky",
+      "estado_fantasma_inky",
+      "ghost_x_clyde",
+      "ghost_y_clyde",
+      "direccion_fantasma_clyde",
+      "estado_fantasma_clyde"
+    ],
+    "unicidad_clave_salida": true
+  },
+  "auditoria_eventos": {
+    "eventos_dedup": 39217,
+    "turnos_evento_distintos_partida": 37747,
+    "valores_con_sufijo_pts_parseados_localmente": 392,
+    "valores_no_parseables": 0,
+    "eventos_en_turnos_posteriores_al_ultimo_estado": 1729,
+    "fugas_temporales_detectadas": 0,
+    "estados_t0_con_acum_cero": true,
+    "columnas_agregadas": [
+      "ev_ultimo_turno_evento",
+      "ev_acum_total",
+      "ev_acum_comida",
+      "ev_acum_poder",
+      "ev_acum_fantasma_comido",
+      "ev_acum_muerte",
+      "ev_acum_victoria",
+      "ev_acum_puntos",
+      "ev_turno_total",
+      "ev_turno_comida",
+      "ev_turno_poder",
+      "ev_turno_fantasma_comido",
+      "ev_turno_muerte",
+      "ev_turno_victoria",
+      "ev_turno_puntos"
+    ]
+  },
+  "trazabilidad": {
+    "estados_unicos_base": 138234,
+    "estados_conservados": 138234,
+    "estados_descartados_post_dedup": 0,
+    "uniones_sin_correspondencia": {
+      "pacman_vs_games": 0,
+      "pacman_vs_game_metadata": 0,
+      "pacman_vs_ghost_states_pivot": 0,
+      "pacman_vs_game_events_agg": 0
+    },
+    "forma_final": {
+      "filas": 138234,
+      "columnas": 65
+    },
+    "clave_integrada_unica": true,
+    "estados_iniciales_bruto": 142381
+  }
+}
