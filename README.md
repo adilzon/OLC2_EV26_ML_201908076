@@ -75,6 +75,8 @@ OLC2_EV26_ML_201908076/
 │   └── inferencia_ghostpredict.py             # Módulo reutilizable de validación estricta e inferencia
 ├── app/
 │   └── app_ghostpredict.py                    # Aplicación web interactiva Streamlit (5 vistas)
+├── tests/
+│   └── test_validacion_inferencia.py          # Pruebas automatizadas de validación, geometría e inferencia
 ├── data/
 │   └── procesado/                             # Datasets intermedios generados (no modifica datos crudos)
 │       ├── ghostpredict_fase1_integrado.csv
@@ -138,6 +140,12 @@ Ejecuta todos los comandos desde la **raíz del repositorio** (`OLC2_EV26_ML_201
 ```
 
 Abre en tu navegador la URL local `http://localhost:8501`.
+
+### 5.4 Pruebas automatizadas de validación e inferencia
+
+```powershell
+.venv\Scripts\python.exe tests\test_validacion_inferencia.py
+```
 
 ---
 
