@@ -1,7 +1,7 @@
 """Fase 2 de GhostPredict: limpieza, validación de dominio, partición agrupada y EDA en train.
 
 Parte del dataset integrado de Fase 1 (data/procesado/ghostpredict_fase1_integrado.csv)
-y de Proyecto1/GhostPredict_Estudiantes/maze_layouts.json sin modificar los archivos
+y de GhostPredict_Estudiantes/maze_layouts.json sin modificar los archivos
 originales de entrada.
 
 Salidas generadas:
@@ -880,7 +880,7 @@ def imprimir_resumen_consola(resumen_limp: dict[str, Any], info_split: dict[str,
 
 def ejecutar_fase2(
     ruta_fase1: Path = Path("data/procesado/ghostpredict_fase1_integrado.csv"),
-    ruta_mapas: Path = Path("Proyecto1/GhostPredict_Estudiantes/maze_layouts.json"),
+    ruta_mapas: Path = Path("GhostPredict_Estudiantes/maze_layouts.json"),
     output_dir: Path = Path("data/procesado"),
     artifacts_dir: Path = Path("artifacts/fase2"),
 ) -> dict[str, Any]:

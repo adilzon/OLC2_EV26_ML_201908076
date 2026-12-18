@@ -53,7 +53,7 @@ F1_DIR = ROOT_DIR / "artifacts/fase1"
 F2_DIR = ROOT_DIR / "artifacts/fase2"
 F3_DIR = ROOT_DIR / "artifacts/fase3"
 F4_DIR = ROOT_DIR / "artifacts/fase4"
-MAZE_PATH = ROOT_DIR / "Proyecto1/GhostPredict_Estudiantes/maze_layouts.json"
+MAZE_PATH = ROOT_DIR / "GhostPredict_Estudiantes/maze_layouts.json"
 MODEL_PATH = ROOT_DIR / "artifacts/modelo/modelo_ghostpredict.joblib"
 
 FANTASMAS = ("blinky", "pinky", "inky", "clyde")

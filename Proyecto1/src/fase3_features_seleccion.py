@@ -2,7 +2,7 @@
 selección de características sin fuga temporal y comparación experimental en train/val.
 
 Parte de data/procesado/train.csv, val.csv, test.csv (y particiones_partida_id.json)
-junto con Proyecto1/GhostPredict_Estudiantes/maze_layouts.json sin modificar los
+junto con GhostPredict_Estudiantes/maze_layouts.json sin modificar los
 archivos originales ni utilizar test para tomar decisiones.
 
 Salidas generadas:
@@ -661,7 +661,7 @@ def imprimir_resumen_consola(resumen: dict[str, Any], df_imp: pd.DataFrame) -> N
 
 def ejecutar_fase3(
     data_dir: Path = Path("data/procesado"),
-    ruta_mapas: Path = Path("Proyecto1/GhostPredict_Estudiantes/maze_layouts.json"),
+    ruta_mapas: Path = Path("GhostPredict_Estudiantes/maze_layouts.json"),
     artifacts_dir: Path = Path("artifacts/fase3"),
 ) -> dict[str, Any]:
     """Ejecuta la Fase 3 completa y persiste datasets enriquecidos y reportes."""

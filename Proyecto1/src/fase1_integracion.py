@@ -720,7 +720,7 @@ def imprimir_resumen_consola(resumen: dict[str, Any], ruta_csv: Path, ruta_md: P
 
 
 def ejecutar_fase1(
-    data_dir: Path = Path("Proyecto1/GhostPredict_Estudiantes"),
+    data_dir: Path = Path("GhostPredict_Estudiantes"),
     output_dir: Path = Path("data/procesado"),
     artifacts_dir: Path = Path("artifacts/fase1"),
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
