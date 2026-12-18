@@ -43,8 +43,8 @@ GhostPredict_Estudiantes/ (solo lectura: 5 CSV + maze_layouts.json)
         └─► artifacts/fase3/{reporte_fase3_features.md, resumen_fase3.json, importancia_features_train.csv}
         │
         ▼
-[Fase 4] src/fase4_entrenamiento_evaluacion.py
-        └─► artifacts/fase4/{reporte_fase4_evaluacion.md, resumen_experimentos_fase4.json, *.csv, figuras/*.png}
+[Fase 4] src/fase4_entrenamiento_evaluacion.py (+ src/generar_pdf_estatico.py)
+        └─► artifacts/fase4/{reporte_fase4_evaluacion.md, resumen_experimentos_fase4.json, *.csv, figuras/*.png, reporte_evaluacion_ghostpredict.pdf}
         │
         ▼
 [Fase 5] src/persistencia_modelo.py + src/inferencia_ghostpredict.py + app/app_ghostpredict.py
@@ -341,6 +341,8 @@ Sobre las probabilidades de `val`, el barrido de umbrales (`0.20`–`0.80`) maxi
 | `test` congelado (umbral `0.50`) | 0.8356 | 0.7471 | 0.7018 | 0.7237 | 0.9025 | 0.8151 | `13,534 / 1,591 / 1,997 / 4,700` |
 | **`test` congelado (umbral `0.37`)** | **0.8146** | **0.6607** | **0.8141** | **0.7294** | **0.9025** | **0.8151** | **`12,325 / 2,800 / 1,245 / 5,452`** |
 
+El reporte consolidado en PDF (métricas del modelo final, umbral en `val`, matriz de confusión, tasa de error por estrategia y tabla de 3 modelos × 4 etapas) puede exportarse en vivo desde la Vista `4. Evaluación` o generarse de forma estática en [artifacts/fase4/reporte_evaluacion_ghostpredict.pdf](../artifacts/fase4/reporte_evaluacion_ghostpredict.pdf) mediante `src/generar_pdf_estatico.py`.
+
 ### 6.3 Análisis de errores en `test` y limitaciones técnicas
 
 Con el umbral `0.37`, el modelo registra `4,045` errores sobre `21,822` estados de `test` (`18.54%`): **`2,800` Falsos Positivos (`FP`)** y **`1,245` Falsos Negativos (`FN`)**.
@@ -454,7 +456,8 @@ Se validan campos requeridos, rangos (`turno ∈ [0,179]`, `vidas ∈ [1,3]`, `t
 # 4. Fase 4: Experimentación 4 etapas × 3 modelos, ajuste de umbral y evaluación en test
 .venv\Scripts\python.exe src\fase4_entrenamiento_evaluacion.py
 
-# 5. Fase 5: Persistencia del modelo y arranque de la interfaz de 5 vistas
+# 5. Fase 5: Persistencia del modelo, reporte PDF estático de evaluación y arranque de la interfaz de 5 vistas
 .venv\Scripts\python.exe src\persistencia_modelo.py
+.venv\Scripts\python.exe src\generar_pdf_estatico.py
 .venv\Scripts\streamlit.exe run app\app_ghostpredict.py
 ```

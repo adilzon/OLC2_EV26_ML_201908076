@@ -10,6 +10,7 @@ import ast
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from typing import Any
 
@@ -23,6 +24,7 @@ if str(ROOT_DIR) not in sys.path:
 from src.fase1_integracion import auditar_mapas
 from src.fase2_limpieza_eda import cargar_laberintos
 from src.fase3_features_seleccion import construir_features, precomputar_geometria_mapas
+from src.generar_pdf_estatico import generar_pdf
 from src.inferencia_ghostpredict import cargar_artefacto_modelo, predecir_estado
 
 RUTA_MAZE = ROOT_DIR / "GhostPredict_Estudiantes" / "maze_layouts.json"
@@ -549,6 +551,22 @@ class TestValidacionEInferenciaGhostPredict(unittest.TestCase):
             fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == fname)
             kwargs_fn = [kw.arg for n in ast.walk(fn) if isinstance(n, ast.Call) for kw in n.keywords]
             self.assertNotIn("use_container_width", kwargs_fn)
+
+    def test_12_generacion_pdf_estatico(self) -> None:
+        """12. Genera el reporte PDF estático en ruta temporal y verifica %PDF, tamaño > 0 y sin residuos."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            ruta_pdf = Path(tmp_dir) / "reporte_evaluacion_test.pdf"
+            salida = generar_pdf(ruta_salida=ruta_pdf)
+
+            self.assertEqual(salida, ruta_pdf)
+            self.assertTrue(ruta_pdf.is_file(), f"No se creó el PDF en {ruta_pdf}")
+            self.assertFalse(
+                ruta_pdf.with_suffix(".pdf.tmp").exists(),
+                "No debe quedar ningún archivo temporal .pdf.tmp tras generar el PDF.",
+            )
+            contenido = ruta_pdf.read_bytes()
+            self.assertGreater(len(contenido), 0)
+            self.assertTrue(contenido.startswith(b"%PDF"), "El archivo generado no empieza con cabecera %PDF.")
 
 
 def main() -> int:

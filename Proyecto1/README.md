@@ -73,7 +73,8 @@ Proyecto1/
 │   ├── fase3_features_seleccion.py            # Fase 3: BFS vs Manhattan, 34 features nuevas y selección
 │   ├── fase4_entrenamiento_evaluacion.py      # Fase 4: 4 etapas × 3 modelos, HPO, umbral en val y test
 │   ├── persistencia_modelo.py                 # Fase 5: serialización del Pipeline campeón (.joblib + JSON)
-│   └── inferencia_ghostpredict.py             # Módulo reutilizable de validación estricta e inferencia
+│   ├── inferencia_ghostpredict.py             # Módulo reutilizable de validación estricta e inferencia
+│   └── generar_pdf_estatico.py                # Genera el reporte PDF estático de evaluación (Fase 4)
 ├── app/
 │   └── app_ghostpredict.py                    # Aplicación web interactiva Streamlit (5 vistas)
 ├── tests/
@@ -88,7 +89,7 @@ Proyecto1/
 │   ├── fase1/                                 # reporte_fase1.md, resumen_auditoria_fase1.json
 │   ├── fase2/                                 # reportes, particiones_partida_id.json y figuras/*.png
 │   ├── fase3/                                 # reporte_fase3_features.md, importancia_features_train.csv
-│   ├── fase4/                                 # tabla_4_etapas_3_modelos.csv, HPO, errores y figuras/*.png
+│   ├── fase4/                                 # tabla_4_etapas_3_modelos.csv, HPO, errores, figuras/*.png y reporte PDF
 │   └── modelo/                                # modelo_ghostpredict.joblib y metadatos_modelo.json
 ├── docs/
 │   ├── Manual_Tecnico.md                      # Justificación técnica, código real y resultados
@@ -145,6 +146,14 @@ Abre en tu navegador la URL local `http://localhost:8501`.
 .venv\Scripts\python.exe tests\test_validacion_inferencia.py
 ```
 
+### 5.5 Generación del reporte PDF estático de evaluación (desde `Proyecto1/`)
+
+```powershell
+python src/generar_pdf_estatico.py
+```
+
+Genera el archivo [artifacts/fase4/reporte_evaluacion_ghostpredict.pdf](artifacts/fase4/reporte_evaluacion_ghostpredict.pdf) a partir de los artefactos de Fase 4, reutilizando `construir_pdf_evaluacion` de la Vista `4. Evaluación`.
+
 ---
 
 ## 6. Resultados del Modelo Campeón y Documentación
@@ -168,7 +177,7 @@ Matriz de confusión final en `test` (`21,822` estados, umbral `0.37`): `TN = 12
 - **Manual de Usuario:** [docs/Manual_Usuario.md](docs/Manual_Usuario.md)
 - **Bitácora Experimental (Notebook ejecutado):** [GhostPredict_Bitacora_Experimental.ipynb](GhostPredict_Bitacora_Experimental.ipynb)
 - **Reportes por fase:** [Fase 1](artifacts/fase1/reporte_fase1.md) · [Fase 2 Limpieza](artifacts/fase2/reporte_limpieza_fase2.md) · [Fase 2 EDA](artifacts/fase2/reporte_eda_train.md) · [Fase 3 Features](artifacts/fase3/reporte_fase3_features.md) · [Fase 4 Evaluación](artifacts/fase4/reporte_fase4_evaluacion.md)
-- **Tablas CSV de resultados:** [Tabla 4 etapas × 3 modelos](artifacts/fase4/tabla_4_etapas_3_modelos.csv) · [Búsqueda HPO](artifacts/fase4/busqueda_hiperparametros.csv) · [Errores por mapa y estrategia](artifacts/fase4/errores_por_mapa_estrategia.csv) · *(Exportación interactiva en CSV y PDF disponible en la Vista `4. Evaluación` de la app).*
+- **Tablas CSV y PDF de resultados:** [Tabla 4 etapas × 3 modelos](artifacts/fase4/tabla_4_etapas_3_modelos.csv) · [Búsqueda HPO](artifacts/fase4/busqueda_hiperparametros.csv) · [Errores por mapa y estrategia](artifacts/fase4/errores_por_mapa_estrategia.csv) · [Reporte PDF de evaluación](artifacts/fase4/reporte_evaluacion_ghostpredict.pdf) *(también exportable en vivo desde la Vista `4. Evaluación` de la app).*
 - **Diccionario y guía de datos:** [DICCIONARIO.md](GhostPredict_Estudiantes/DICCIONARIO.md) · [LEEME.md](GhostPredict_Estudiantes/LEEME.md)
 
 > **Integridad de datos:** Los archivos originales en [GhostPredict_Estudiantes](GhostPredict_Estudiantes) permanecen intactos sin modificaciones. Todas las estadísticas, imputadores, escaladores, selectores de variables y umbrales se ajustaron exclusivamente sin fuga de `test` y no se incluyen datos privados externos de evaluación.
