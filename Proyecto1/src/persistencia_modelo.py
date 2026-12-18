@@ -119,7 +119,7 @@ def _metricas(y_true: np.ndarray, probs: np.ndarray, umbral: float) -> dict[str,
 
 def persistir_modelo_campeon(
     data_dir: Path = ROOT_DIR / "data/procesado",
-    ruta_mapas: Path = ROOT_DIR / "Proyecto1/GhostPredict_Estudiantes/maze_layouts.json",
+    ruta_mapas: Path = ROOT_DIR / "GhostPredict_Estudiantes/maze_layouts.json",
     fase3_dir: Path = ROOT_DIR / "artifacts/fase3",
     fase4_dir: Path = ROOT_DIR / "artifacts/fase4",
     modelo_dir: Path = ROOT_DIR / "artifacts/modelo",

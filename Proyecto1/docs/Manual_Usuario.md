@@ -30,7 +30,7 @@ La herramienta integra todo el flujo de ciencia de datos: auditoría de fuentes,
 
 ### 1.4 Cómo iniciar la aplicación
 
-1. Abre una terminal en la **raíz del proyecto** (`OLC2_EV26_ML_201908076`).
+1. Abre una terminal dentro de la carpeta **`Proyecto1/`** (`OLC2_EV26_ML_201908076\Proyecto1`).
 2. Ejecuta el servidor local de Streamlit usando el intérprete del entorno virtual:
 
 ```powershell
@@ -256,8 +256,8 @@ Como el evento positivo (`pierde_vida = 1`) representa el `32.56%` de los estado
 
 | Síntoma / Error | Causa probable | Solución paso a paso |
 |---|---|---|
-| `No se encontró el modelo persistido en: .../modelo_ghostpredict.joblib` | Aún no se ha ejecutado la persistencia del modelo tras entrenar la Fase 4. | Ejecuta `.venv\Scripts\python.exe src\persistencia_modelo.py` desde la raíz del proyecto y recarga la app. |
-| `streamlit.exe` no se reconoce o falla `ModuleNotFoundError` | Se ejecutó fuera de la raíz o sin usar el entorno virtual `.venv`. | Sitúate en `OLC2_EV26_ML_201908076` y ejecuta `.venv\Scripts\streamlit.exe run app\app_ghostpredict.py`. |
+| `No se encontró el modelo persistido en: .../modelo_ghostpredict.joblib` | Aún no se ha ejecutado la persistencia del modelo tras entrenar la Fase 4. | Ejecuta `.venv\Scripts\python.exe src\persistencia_modelo.py` desde `Proyecto1/` y recarga la app. |
+| `streamlit.exe` no se reconoce o falla `ModuleNotFoundError` | Se ejecutó fuera de `Proyecto1/` o sin usar el entorno virtual `.venv`. | Sitúate en `OLC2_EV26_ML_201908076\Proyecto1` y ejecuta `.venv\Scripts\streamlit.exe run app\app_ghostpredict.py`. |
 | Puerto `8501` ocupado al iniciar | Otra instancia de Streamlit sigue abierta. | Cierra la terminal anterior o inicia en otro puerto con `--server.port 8502`. |
 | Los datos en Vistas 1–4 no aparecen | Faltan archivos intermedios en `data/procesado/` o `artifacts/`. | Ejecuta en orden `src\fase1_integracion.py`, `src\fase2_limpieza_eda.py`, `src\fase3_features_seleccion.py` y `src\fase4_entrenamiento_evaluacion.py`. |
 

@@ -25,7 +25,7 @@
 El proyecto separa estrictamente las responsabilidades por fase para garantizar reproducibilidad y prevenir cualquier fuga de información (*data leakage*):
 
 ```text
-Proyecto1/GhostPredict_Estudiantes/ (solo lectura: 5 CSV + maze_layouts.json)
+GhostPredict_Estudiantes/ (solo lectura: 5 CSV + maze_layouts.json)
         │
         ▼
 [Fase 1] src/fase1_integracion.py
@@ -186,7 +186,7 @@ Todo el análisis exploratorio se ejecutó **exclusivamente sobre `train`** (`95
 
 La variable `pierde_vida` presenta un desbalance moderado de aproximadamente `2:1`: **`64,683` estados (`67.44%`) en clase `0`** frente a **`31,229` estados (`32.56%`) en clase `1`**. Como muestra la Figura 1, la probabilidad empírica de perder vida parte cerca de `0%` en `t = 0` (los fantasmas inician en sus esquinas alejados de Pac-Man), asciende rápidamente hasta estabilizarse alrededor de `35%–42%` entre los turnos `20` y `100`, y muestra un repunte al cierre de las partidas largas (`t >= 170`, donde sobreviven pocos registros de partidas límite).
 
-![Distribución de pierde_vida y tasa por turno en Train](../../artifacts/fase2/figuras/01_distribucion_pierde_vida.png)
+![Distribución de pierde_vida y tasa por turno en Train](../artifacts/fase2/figuras/01_distribucion_pierde_vida.png)
 
 ### 4.2 Riesgo por mapa y estrategia
 
@@ -200,21 +200,21 @@ La variable `pierde_vida` presenta un desbalance moderado de aproximadamente `2:
 
 La topología del mapa y la política de movimiento interactúan fuertemente: `M04` registra la tasa más alta de pérdida de vida (`40.29%`) y partidas más cortas (`15,642` filas en `216` partidas), mientras `hibrido` logra la menor mortalidad (`26.89%`) al equilibrar recolección y evasión.
 
-![Tasa de riesgo por mapa y estrategia en Train](../../artifacts/fase2/figuras/02_riesgo_por_mapa_y_estrategia.png)
+![Tasa de riesgo por mapa y estrategia en Train](../artifacts/fase2/figuras/02_riesgo_por_mapa_y_estrategia.png)
 
 ### 4.3 Distribuciones condicionales, correlaciones y colinealidades
 
 Las distribuciones y boxplots por clase confirman que los episodios con `pierde_vida = 1` se concentran en distancias BFS bajas al fantasma más cercano y presencia simultánea de múltiples fantasmas a distancia `<= 4`, mientras `tiempo_poder > 0` desplaza la distribución hacia supervivencia (`clase 0`).
 
-![Distribuciones de variables clave según pierde_vida](../../artifacts/fase2/figuras/03_distribucion_variables_clave.png)
+![Distribuciones de variables clave según pierde_vida](../artifacts/fase2/figuras/03_distribucion_variables_clave.png)
 
-![Boxplots comparativos según pierde_vida](../../artifacts/fase2/figuras/05_boxplots_variables_clave.png)
+![Boxplots comparativos según pierde_vida](../artifacts/fase2/figuras/05_boxplots_variables_clave.png)
 
 El análisis de correlación lineal de Pearson en `train` reveló:
 1. **Señales principales sobre `pierde_vida`:** `dist_min_registrada` (`-0.4645`), `fantasmas_cercanos` (`+0.4230`), `poder_activo` (`-0.2179`), `tiempo_poder` (`-0.2163`), `prob_mov_fantasma` (`+0.1308`), `dist_comida` (`+0.1008`) y `agresividad` (`+0.0940`).
 2. **Colinealidades estructurales (`|r| >= 0.70`, `19` pares):** redundancias perfectas/casi perfectas entre variables de estado y acumulados de eventos (`vidas` vs. `ev_acum_muerte` `r = -1.0000`; `puntuacion` vs. `ev_acum_puntos` `r = +1.0000`; `pildoras_restantes` vs. `ev_acum_poder` `r = -1.0000`; `comida_restante` vs. `ev_acum_comida` `r = -0.9985`), además de `tiempo_poder` vs. `poder_activo` (`r = +0.8685`).
 
-![Matriz de correlaciones en Train](../../artifacts/fase2/figuras/04_correlaciones_numericas.png)
+![Matriz de correlaciones en Train](../artifacts/fase2/figuras/04_correlaciones_numericas.png)
 
 ---
 
@@ -309,7 +309,7 @@ Se contrastaron cuatro etapas incrementales frente al baseline `DummyClassifier(
 | 4. Ing. features + ajuste | `DecisionTree` | 51 | 0.8041 | 0.7317 | 0.6293 | 0.6766 | 0.8765 | 0.8125 | 0.7492 | 0.6428 | 0.6919 | 0.8866 | 1.45 |
 | **4. Ing. features + ajuste** | **`RandomForest`** | **51** | **0.8333** | **0.7633** | **0.7074** | **0.7342** | **0.9040** | **0.8381** | **0.7786** | **0.7066** | **0.7408** | **0.9095** | **10.15** |
 
-![Evolución de los 3 modelos en las 4 etapas](../../artifacts/fase4/figuras/01_comparacion_4_etapas.png)
+![Evolución de los 3 modelos en las 4 etapas](../artifacts/fase4/figuras/01_comparacion_4_etapas.png)
 
 ### 6.2 Búsqueda de hiperparámetros, selección del campeón y ajuste de umbral en `val`
 
@@ -353,7 +353,7 @@ Con el umbral `0.37`, el modelo registra `4,045` errores sobre `21,822` estados 
 | `M04` | 3,639 | 38.42% | 21.41% | 514 | 265 | `recolector` | 4,871 | 37.01% | **24.90%** | 837 | 376 |
 | `M05` | 4,713 | 30.09% | 21.54% | 674 | 341 | | | | | | |
 
-![Matriz de confusión en Test y tasas de error por mapa y estrategia](../../artifacts/fase4/figuras/02_matriz_confusion_y_errores.png)
+![Matriz de confusión en Test y tasas de error por mapa y estrategia](../artifacts/fase4/figuras/02_matriz_confusion_y_errores.png)
 
 **Limitaciones técnicas documentadas:**
 1. Estocasticidad intrínseca del simulador (`prob_mov_fantasma` y `agresividad`) sobre un horizonte de 10 turnos.

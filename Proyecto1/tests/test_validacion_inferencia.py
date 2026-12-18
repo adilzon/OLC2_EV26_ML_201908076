@@ -1,6 +1,6 @@
 """Pruebas automatizadas de validación e inferencia para GhostPredict (OLC2 - Proyecto 1).
 
-Ejecución directa desde la raíz del repositorio:
+Ejecución directa desde la carpeta Proyecto1/:
     .venv\\Scripts\\python.exe tests\\test_validacion_inferencia.py
 """
 
@@ -24,7 +24,7 @@ from src.fase2_limpieza_eda import cargar_laberintos
 from src.fase3_features_seleccion import construir_features, precomputar_geometria_mapas
 from src.inferencia_ghostpredict import cargar_artefacto_modelo, predecir_estado
 
-RUTA_MAZE = ROOT_DIR / "Proyecto1" / "GhostPredict_Estudiantes" / "maze_layouts.json"
+RUTA_MAZE = ROOT_DIR / "GhostPredict_Estudiantes" / "maze_layouts.json"
 RUTA_MODELO = ROOT_DIR / "artifacts" / "modelo" / "modelo_ghostpredict.joblib"
 RUTA_PARTICIONES = ROOT_DIR / "artifacts" / "fase2" / "particiones_partida_id.json"
 RUTA_TRAIN = ROOT_DIR / "data" / "procesado" / "train.csv"
