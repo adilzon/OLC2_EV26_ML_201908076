@@ -288,7 +288,13 @@ def validar_estado_entrada(
     norm["ev_acum_poder"] = int(float(ev_poder))
 
     ev_fcom = estado.get("ev_acum_fantasma_comido")
-    norm["ev_acum_fantasma_comido"] = 0 if ev_fcom is None or str(ev_fcom).strip() == "" else int(float(ev_fcom))
+    if ev_fcom is None or (isinstance(ev_fcom, float) and np.isnan(ev_fcom)) or str(ev_fcom).strip() == "":
+        norm["ev_acum_fantasma_comido"] = 0
+    elif not _es_entero(ev_fcom) or int(float(ev_fcom)) < 0:
+        errores.append(f"'ev_acum_fantasma_comido' debe ser un entero >= 0 (recibido: {ev_fcom!r}).")
+        norm["ev_acum_fantasma_comido"] = 0
+    else:
+        norm["ev_acum_fantasma_comido"] = int(float(ev_fcom))
 
     ev_tot = estado.get("ev_acum_total")
     if ev_tot is None or str(ev_tot).strip() == "":
@@ -299,10 +305,12 @@ def validar_estado_entrada(
     ult_ev = estado.get("ev_ultimo_turno_evento")
     if ult_ev is None or (isinstance(ult_ev, float) and np.isnan(ult_ev)) or str(ult_ev).strip() == "":
         norm["ev_ultimo_turno_evento"] = np.nan if norm["turno"] == 0 or norm["ev_acum_total"] == 0 else float(norm["turno"])
+    elif not _es_entero(ult_ev):
+        errores.append(f"'ev_ultimo_turno_evento' debe ser un número entero en [1, {norm['turno']}] (recibido: {ult_ev!r}).")
     else:
-        val_u = float(ult_ev)
+        val_u = float(int(float(ult_ev)))
         if val_u > norm["turno"] or val_u < 1:
-            errores.append(f"'ev_ultimo_turno_evento'={val_u} no puede superar 'turno'={norm['turno']} ni ser < 1.")
+            errores.append(f"'ev_ultimo_turno_evento'={int(val_u)} no puede superar 'turno'={norm['turno']} ni ser < 1.")
         norm["ev_ultimo_turno_evento"] = val_u
 
     if norm["turno"] == 0 and norm["ev_acum_total"] > 0 and estado.get("ev_acum_total") is not None:

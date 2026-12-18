@@ -84,6 +84,73 @@ def cargar_csv(ruta: str, nrows: int | None = None) -> pd.DataFrame:
     return pd.read_csv(ruta, encoding="utf-8", low_memory=False, nrows=nrows)
 
 
+@st.cache_data
+def cargar_datos_exploracion() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Carga los datasets de entrenamiento (`train.csv` y `train_fe.csv`) desde `DATA_DIR`."""
+    df_train = pd.read_csv(DATA_DIR / "train.csv", encoding="utf-8", low_memory=False)
+    df_train_fe = pd.read_csv(DATA_DIR / "train_fe.csv", encoding="utf-8", low_memory=False)
+    return df_train, df_train_fe
+
+
+@st.cache_data
+def cargar_interpretacion_eda() -> str:
+    """Lee dinámicamente la sección de interpretación desde `artifacts/fase2/reporte_eda_train.md`."""
+    ruta = F2_DIR / "reporte_eda_train.md"
+    lineas = ruta.read_text(encoding="utf-8").splitlines()
+    inicio = next((i for i, ln in enumerate(lineas) if ln.startswith("## 4. Interpretación técnica")), 0)
+    fin = next((i for i in range(inicio + 1, len(lineas)) if lineas[i].startswith("## 5.")), len(lineas))
+    return "\n".join(lineas[inicio:fin]).strip()
+
+
+@st.cache_data
+def calcular_estadisticas_train() -> dict[str, Any]:
+    """Calcula estadísticas descriptivas, nulos, duplicados y tasas de riesgo en vivo sobre `train`."""
+    df_train, _ = cargar_datos_exploracion()
+    n_filas = len(df_train)
+    conteos_target = df_train["pierde_vida"].value_counts().to_dict()
+    c0 = int(conteos_target.get(0, 0))
+    c1 = int(conteos_target.get(1, 0))
+
+    df_describe = (
+        df_train.select_dtypes(include="number")
+        .describe()
+        .T.reset_index()
+        .rename(columns={"index": "variable"})
+    )
+    nulos_s = df_train.isna().sum()
+    df_nulos = pd.DataFrame(
+        {
+            "columna": nulos_s.index,
+            "nulos": nulos_s.to_numpy(dtype=int),
+            "porcentaje": np.round((nulos_s.to_numpy(dtype=float) / max(n_filas, 1)) * 100.0, 2),
+        }
+    ).sort_values(["nulos", "columna"], ascending=[False, True], ignore_index=True)
+
+    return {
+        "n_filas": n_filas,
+        "c0": c0,
+        "c1": c1,
+        "p0": round((c0 / max(n_filas, 1)) * 100.0, 2),
+        "p1": round((c1 / max(n_filas, 1)) * 100.0, 2),
+        "duplicados_completos": int(df_train.duplicated().sum()),
+        "duplicados_clave": int(df_train.duplicated(subset=["partida_id", "turno"]).sum()),
+        "df_describe": df_describe,
+        "df_nulos": df_nulos,
+        "por_mapa": (
+            df_train.groupby("mapa_id", dropna=False)["pierde_vida"]
+            .agg(filas="count", tasa_pct=lambda s: round(float(s.mean()) * 100.0, 2))
+            .reset_index()
+            .sort_values("mapa_id")
+        ),
+        "por_estrategia": (
+            df_train.groupby("estrategia", dropna=False)["pierde_vida"]
+            .agg(filas="count", tasa_pct=lambda s: round(float(s.mean()) * 100.0, 2))
+            .reset_index()
+            .sort_values("tasa_pct", ascending=False)
+        ),
+    }
+
+
 @st.cache_resource
 def obtener_modelo_persistido() -> dict[str, Any]:
     return cargar_artefacto_modelo(MODEL_PATH)
@@ -289,55 +356,220 @@ def vista_datos() -> None:
         st.dataframe(cargar_csv(str(DATA_DIR / "train.csv"), nrows=50), use_container_width=True)
 
 
+def _graficar_distribucion_clase(c0: int, c1: int, p0: float, p1: float) -> plt.Figure:
+    fig, ax = plt.subplots(figsize=(6.5, 3.8))
+    etiquetas = ["0 (Sobrevive)", "1 (Pierde vida)"]
+    valores = [c0, c1]
+    pcts = [p0, p1]
+    barras = ax.bar(etiquetas, valores, color=["#2b7bba", "#d95f02"], width=0.55)
+    for barra, val, pct in zip(barras, valores, pcts):
+        ax.text(
+            barra.get_x() + barra.get_width() / 2.0,
+            val,
+            f"{val:,}\n({pct:.2f}%)",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
+        )
+    ax.set_ylim(0, max(valores, default=1) * 1.18)
+    ax.set_ylabel("Registros en train")
+    ax.set_title("Distribución de `pierde_vida` en `train`")
+    ax.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    return fig
+
+
+def _graficar_tasa_por_grupo(df_mapa: pd.DataFrame, df_estrat: pd.DataFrame) -> plt.Figure:
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+    for ax, df_g, col, titulo, color in (
+        (axes[0], df_mapa, "mapa_id", "Tasa `pierde_vida = 1` por `mapa_id`", "#2b7bba"),
+        (axes[1], df_estrat, "estrategia", "Tasa `pierde_vida = 1` por `estrategia`", "#d95f02"),
+    ):
+        xs = df_g[col].astype(str).tolist()
+        ys = df_g["tasa_pct"].to_numpy(dtype=float)
+        barras = ax.bar(xs, ys, color=color, width=0.58)
+        for barra, y in zip(barras, ys):
+            ax.text(barra.get_x() + barra.get_width() / 2.0, y, f"{y:.2f}%", ha="center", va="bottom", fontsize=9)
+        ax.set_ylim(0, max(ys.max(initial=1.0) * 1.18, 5.0))
+        ax.set_ylabel("Tasa pierde_vida (%)")
+        ax.set_title(titulo)
+        ax.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    return fig
+
+
+def _graficar_hist_y_boxplot_clase(df_src: pd.DataFrame, var_sel: str) -> tuple[plt.Figure, plt.Figure] | None:
+    s0 = df_src.loc[df_src["pierde_vida"] == 0, var_sel].dropna().to_numpy(dtype=float)
+    s1 = df_src.loc[df_src["pierde_vida"] == 1, var_sel].dropna().to_numpy(dtype=float)
+    if len(s0) == 0 or len(s1) == 0:
+        return None
+
+    fig_hist, ax_h = plt.subplots(figsize=(6.5, 4.0))
+    ax_h.hist([s0, s1], bins=25, density=True, label=["0 (Sobrevive)", "1 (Pierde vida)"], color=["#2b7bba", "#d95f02"], alpha=0.75)
+    ax_h.set_title(f"Histograma por clase: {var_sel}")
+    ax_h.set_xlabel(var_sel)
+    ax_h.set_ylabel("Densidad")
+    ax_h.legend()
+    ax_h.grid(alpha=0.25)
+    fig_hist.tight_layout()
+
+    fig_box, ax_b = plt.subplots(figsize=(6.5, 4.0))
+    bp = ax_b.boxplot(
+        [s0, s1],
+        tick_labels=["0 (Sobrevive)", "1 (Pierde vida)"],
+        patch_artist=True,
+        showfliers=False,
+    )
+    for patch, color in zip(bp["boxes"], ("#2b7bba", "#d95f02")):
+        patch.set_facecolor(color)
+        patch.set_alpha(0.65)
+    ax_b.set_title(f"Boxplot por clase (sin outliers): {var_sel}")
+    ax_b.set_ylabel(var_sel)
+    ax_b.grid(axis="y", alpha=0.25)
+    fig_box.tight_layout()
+    return fig_hist, fig_box
+
+
+def _graficar_heatmap_correlacion(df_corr: pd.DataFrame) -> plt.Figure:
+    n = len(df_corr.columns)
+    lado = max(7.0, min(12.0, 0.55 * n + 2.0))
+    fig, ax = plt.subplots(figsize=(lado, lado * 0.85))
+    mat = df_corr.to_numpy(dtype=float)
+    im = ax.imshow(mat, cmap="RdBu_r", vmin=-1.0, vmax=1.0)
+    fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Correlación Pearson (r)")
+    ax.set_xticks(range(n))
+    ax.set_yticks(range(n))
+    ax.set_xticklabels(df_corr.columns, rotation=45, ha="right", fontsize=8)
+    ax.set_yticklabels(df_corr.columns, fontsize=8)
+    ax.set_title(f"Matriz de correlación en `train_fe` ({n} variables)")
+    if n <= 20:
+        for i in range(n):
+            for j in range(n):
+                val = mat[i, j]
+                if not np.isnan(val):
+                    color_txt = "white" if abs(val) >= 0.55 else "black"
+                    ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=6.5, color=color_txt)
+    fig.tight_layout()
+    return fig
+
+
 def vista_exploracion() -> None:
     st.header("2. Exploración (EDA exclusivo sobre `train`)")
-    eda = cargar_json(str(F2_DIR / "resumen_eda_train.json"))
+    train_df, train_fe = cargar_datos_exploracion()
+    stats = calcular_estadisticas_train()
     res_f3 = cargar_json(str(F3_DIR / "resumen_fase3.json"))
     df_imp = cargar_csv(str(F3_DIR / "importancia_features_train.csv"))
-    train_fe = cargar_csv(str(DATA_DIR / "train_fe.csv"))
 
-    t = eda["target"]
     c1, c2, c3 = st.columns(3)
-    c1.metric("Filas en `train`", f"{eda['forma_train']['filas']:,}")
-    c2.metric("Clase 0 (Sobrevive)", f"{t['conteos']['0']:,} ({t['porcentajes']['0']}%)")
-    c3.metric("Clase 1 (Pierde vida)", f"{t['conteos']['1']:,} ({t['porcentajes']['1']}%)")
+    c1.metric("Filas en `train`", f"{stats['n_filas']:,}")
+    c2.metric("Clase 0 (Sobrevive)", f"{stats['c0']:,} ({stats['p0']}%)")
+    c3.metric("Clase 1 (Pierde vida)", f"{stats['c1']:,} ({stats['p1']}%)")
 
     tab1, tab2, tab3, tab4 = st.tabs(
         ["Gráficas EDA", "Estadísticas y Correlaciones", "Manhattan vs BFS", "Explorador Interactivo"]
     )
 
+    num_cols_fe = train_fe.select_dtypes(include="number").columns.tolist()
+    vars_clave_default = [
+        c
+        for c in (
+            "pierde_vida",
+            "dist_bfs_min_normal",
+            "fantasmas_normales_cercanos_6",
+            "fantasmas_normales_cercanos_4",
+            "dist_bfs_min_todos",
+            "dist_manhattan_min_todos",
+            "dist_min_registrada",
+            "fantasmas_cercanos",
+            "num_fantasmas_normales",
+            "tiempo_poder",
+            "poder_activo",
+            "prob_mov_fantasma",
+            "agresividad",
+            "comida_restante",
+            "turno",
+        )
+        if c in num_cols_fe
+    ]
+
     with tab1:
-        imgs = [
-            ("Distribución de `pierde_vida` y evolución por turno", F2_DIR / "figuras/01_distribucion_pierde_vida.png"),
-            ("Tasa de riesgo por mapa y estrategia", F2_DIR / "figuras/02_riesgo_por_mapa_y_estrategia.png"),
-            ("Distribuciones según `pierde_vida`", F2_DIR / "figuras/03_distribucion_variables_clave.png"),
-            ("Matriz de correlaciones en `train`", F2_DIR / "figuras/04_correlaciones_numericas.png"),
-            ("Boxplots de variables clave", F2_DIR / "figuras/05_boxplots_variables_clave.png"),
-        ]
-        for titulo, ruta in imgs:
-            if ruta.is_file():
-                st.subheader(titulo)
-                st.image(str(ruta), use_container_width=True)
+        col_g1, col_g2 = st.columns(2)
+        with col_g1:
+            st.subheader("Distribución de `pierde_vida`")
+            fig_cls = _graficar_distribucion_clase(stats["c0"], stats["c1"], stats["p0"], stats["p1"])
+            st.pyplot(fig_cls, width="stretch")
+            plt.close(fig_cls)
+        with col_g2:
+            st.subheader("Tasa de `pierde_vida` por mapa y estrategia")
+            fig_grp = _graficar_tasa_por_grupo(stats["por_mapa"], stats["por_estrategia"])
+            st.pyplot(fig_grp, width="stretch")
+            plt.close(fig_grp)
+
+        st.subheader("Histograma y Boxplot por clase")
+        opciones_var = [c for c in num_cols_fe if c != "pierde_vida"]
+        idx_def = opciones_var.index("dist_bfs_min_normal") if "dist_bfs_min_normal" in opciones_var else 0
+        var_eda = st.selectbox("Variable numérica (`train_fe`)", opciones_var, index=idx_def, key="eda_var_grafica")
+        figs_dist = _graficar_hist_y_boxplot_clase(train_fe, var_eda)
+        if figs_dist is None:
+            st.warning(f"La variable `{var_eda}` no tiene datos válidos en ambas clases.")
+        else:
+            fig_hist, fig_box = figs_dist
+            col_hb1, col_hb2 = st.columns(2)
+            with col_hb1:
+                st.pyplot(fig_hist, width="stretch")
+                plt.close(fig_hist)
+            with col_hb2:
+                st.pyplot(fig_box, width="stretch")
+                plt.close(fig_box)
+
+        st.subheader("Matriz de correlación (`train_fe` completo)")
+        vars_corr = st.multiselect(
+            "Variables numéricas para correlación",
+            num_cols_fe,
+            default=vars_clave_default,
+            key="eda_corr_vars",
+        )
+        if len(vars_corr) < 2:
+            st.info("Selecciona al menos 2 variables numéricas para visualizar la matriz de correlación.")
+        else:
+            fig_corr = _graficar_heatmap_correlacion(train_fe[vars_corr].corr())
+            st.pyplot(fig_corr, width="stretch")
+            plt.close(fig_corr)
 
     with tab2:
-        st.subheader("Estadísticas descriptivas numéricas (`train`)")
-        df_desc = pd.DataFrame(eda["descriptivas_numericas"]).T.reset_index().rename(columns={"index": "variable"})
-        st.dataframe(df_desc, use_container_width=True, hide_index=True)
+        st.subheader("Estadísticas descriptivas numéricas en vivo (`train`)")
+        st.dataframe(stats["df_describe"], width="stretch", hide_index=True)
 
-        col1, col2 = st.columns(2)
-        with col1:
-            st.subheader("Riesgo por `mapa_id`")
-            st.dataframe(pd.DataFrame(eda["por_mapa"]), use_container_width=True, hide_index=True)
-        with col2:
-            st.subheader("Riesgo por `estrategia`")
-            st.dataframe(pd.DataFrame(eda["por_estrategia"]), use_container_width=True, hide_index=True)
+        d1, d2 = st.columns(2)
+        d1.metric("Filas duplicadas completas (`df.duplicated().sum()`)", f"{stats['duplicados_completos']:,}")
+        d2.metric("Duplicados en clave `(partida_id, turno)`", f"{stats['duplicados_clave']:,}")
+
+        col_nulos, col_cat = st.columns(2)
+        with col_nulos:
+            st.subheader("Conteo de nulos por columna (`train`)")
+            st.dataframe(stats["df_nulos"], width="stretch", hide_index=True)
+        with col_cat:
+            st.subheader("Frecuencias de variables categóricas (`train`)")
+            cols_cat = train_df.select_dtypes(include=["object", "string", "category"]).columns.tolist()
+            cat_sel = st.selectbox("Variable categórica", cols_cat, key="eda_cat_col")
+            df_cat = (
+                train_df.assign(_cat=train_df[cat_sel].fillna("<NA>").astype(str))
+                .groupby("_cat", dropna=False)["pierde_vida"]
+                .agg(conteo="count", tasa_pierde_vida_pct=lambda s: round(float(s.mean()) * 100.0, 2))
+                .reset_index()
+                .rename(columns={"_cat": cat_sel})
+                .sort_values("conteo", ascending=False, ignore_index=True)
+            )
+            df_cat["porcentaje"] = np.round((df_cat["conteo"] / max(stats["n_filas"], 1)) * 100.0, 2)
+            st.dataframe(df_cat[[cat_sel, "conteo", "porcentaje", "tasa_pierde_vida_pct"]], width="stretch", hide_index=True)
 
         st.subheader("Top 25 características por importancia en `train` (Fase 3)")
-        st.dataframe(df_imp.head(25), use_container_width=True, hide_index=True)
+        st.dataframe(df_imp.head(25), width="stretch", hide_index=True)
 
     with tab3:
         st.subheader("Comparación experimental: Distancia Manhattan vs. BFS (`train`)")
-        st.dataframe(pd.DataFrame(res_f3["manhattan_vs_bfs"]["tabla_comparativa"]), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(res_f3["manhattan_vs_bfs"]["tabla_comparativa"]), width="stretch", hide_index=True)
         st.json(res_f3["manhattan_vs_bfs"]["validacion_bfs_vs_dist_min_registrada"])
 
     with tab4:
@@ -354,15 +586,18 @@ def vista_exploracion() -> None:
             "prob_mov_fantasma",
             "agresividad",
         ]
-        var_sel = st.selectbox("Variable numérica", num_opts)
+        var_sel = st.selectbox("Variable numérica", num_opts, key="eda_explorador_var")
         fig, ax = plt.subplots(figsize=(8, 4))
         s0 = train_fe.loc[train_fe["pierde_vida"] == 0, var_sel].dropna().astype(float)
         s1 = train_fe.loc[train_fe["pierde_vida"] == 1, var_sel].dropna().astype(float)
         ax.hist([s0, s1], bins=20, density=True, label=["pierde_vida=0", "pierde_vida=1"], color=["#2b7bba", "#d95f02"], alpha=0.75)
         ax.set_title(f"Densidad de {var_sel} en train_fe")
         ax.legend()
-        st.pyplot(fig)
+        st.pyplot(fig, width="stretch")
         plt.close(fig)
+
+    st.divider()
+    st.markdown(cargar_interpretacion_eda())
 
 
 def vista_entrenamiento() -> None:
@@ -551,6 +786,16 @@ def _inicializar_estado_prediccion(val_sample: pd.Series) -> dict[str, Any]:
         },
         **{f"direccion_fantasma_{g}": str(val_sample[f"direccion_fantasma_{g}"]) for g in FANTASMAS},
         **{f"estado_fantasma_{g}": str(val_sample[f"estado_fantasma_{g}"]) for g in FANTASMAS},
+        "ev_acum_fantasma_comido": (
+            int(val_sample["ev_acum_fantasma_comido"])
+            if "ev_acum_fantasma_comido" in val_sample.index and pd.notna(val_sample["ev_acum_fantasma_comido"])
+            else 0
+        ),
+        "ev_ultimo_turno_evento": (
+            int(val_sample["ev_ultimo_turno_evento"])
+            if "ev_ultimo_turno_evento" in val_sample.index and pd.notna(val_sample["ev_ultimo_turno_evento"])
+            else 0
+        ),
     }
 
 
@@ -590,6 +835,8 @@ def vista_prediccion() -> None:
                 "estado_fantasma_clyde": "normal",
                 "tiempo_poder": 0,
                 "poder_activo": 0,
+                "ev_acum_fantasma_comido": 0,
+                "ev_ultimo_turno_evento": 0,
             }
         )
     if b3.button("Simular estado inválido (prueba pared `#`)"):
@@ -637,17 +884,49 @@ def vista_prediccion() -> None:
             ests = ["normal", "vulnerable"]
             st_data[f"estado_fantasma_{g}"] = cg4.selectbox(f"{g.capitalize()} estado", ests, index=ests.index(st_data[f"estado_fantasma_{g}"]))
 
+        with st.expander("Historial de eventos (opcional)"):
+            ce1, ce2 = st.columns(2)
+            st_data["ev_acum_fantasma_comido"] = int(
+                ce1.number_input(
+                    "ev_acum_fantasma_comido",
+                    min_value=0,
+                    max_value=500,
+                    value=int(st_data.get("ev_acum_fantasma_comido", 0)),
+                    help=(
+                        "Eventos 'fantasma_comido' acumulados hasta t (DICCIONARIO.md: +200 pts c/u). "
+                        "En construir_features se suma a `ev_acum_total` (valor real, 0 = ninguno)."
+                    ),
+                )
+            )
+            st_data["ev_ultimo_turno_evento"] = int(
+                ce2.number_input(
+                    "ev_ultimo_turno_evento (0 = automático)",
+                    min_value=0,
+                    max_value=179,
+                    value=int(st_data.get("ev_ultimo_turno_evento", 0)),
+                    help=(
+                        "Último `turno_evento` registrado en game_events.csv hasta t (1..turno, DICCIONARIO.md). "
+                        "Con 0 = automático se envía None para conservar el cálculo por defecto "
+                        "(NaN si turno=0 o sin eventos; turno en otro caso). En construir_features define "
+                        "`turnos_desde_ultimo_evento = turno - ev_ultimo_turno_evento`."
+                    ),
+                )
+            )
+
     with col_der:
         fantasmas_pos = {
             g: (st_data[f"ghost_x_{g}"], st_data[f"ghost_y_{g}"], st_data[f"estado_fantasma_{g}"])
             for g in FANTASMAS
         }
         fig_tab = dibujar_tablero_maze(mapas_dict[st_data["mapa_id"]], st_data["pacman_x"], st_data["pacman_y"], fantasmas_pos)
-        st.pyplot(fig_tab)
+        st.pyplot(fig_tab, width="stretch")
         plt.close(fig_tab)
 
         st.subheader("Resultado de inferencia (modelo persistido)")
-        resultado = predecir_estado(st_data, artefacto=artefacto)
+        estado_inferencia = dict(st_data)
+        if int(estado_inferencia.get("ev_ultimo_turno_evento", 0)) == 0:
+            estado_inferencia["ev_ultimo_turno_evento"] = None
+        resultado = predecir_estado(estado_inferencia, artefacto=artefacto)
         if not resultado["valido"]:
             st.error("Estado inválido — no se generó predicción. Corrige los siguientes errores:")
             for err in resultado["errores"]:

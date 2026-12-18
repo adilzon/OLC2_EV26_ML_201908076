@@ -6,6 +6,7 @@ Ejecución directa desde la carpeta Proyecto1/:
 
 from __future__ import annotations
 
+import ast
 import json
 from pathlib import Path
 import sys
@@ -360,6 +361,121 @@ class TestValidacionEInferenciaGhostPredict(unittest.TestCase):
                 self.assertTrue(len(res["errores"]) > 0)
                 mensaje_unido = " | ".join(res["errores"]).lower()
                 self.assertIn(token_error.lower(), mensaje_unido)
+
+    def test_08_vista_exploracion_sin_excepciones_ni_st_image(self) -> None:
+        """8. Verifica con AppTest la vista 2. Exploración sin excepciones ni st.image."""
+        from streamlit.testing.v1 import AppTest
+
+        ruta_app = ROOT_DIR / "app" / "app_ghostpredict.py"
+        at = AppTest.from_file(str(ruta_app), default_timeout=60)
+        at.run()
+        at.sidebar.radio[0].set_value("2. Exploración")
+        at.run()
+
+        self.assertEqual(list(at.exception), [], f"Excepciones en vista 2: {at.exception}")
+        self.assertGreaterEqual(len(at.dataframe), 5)
+        self.assertGreaterEqual(len(at.metric), 5)
+        self.assertTrue(
+            any("Interpretación técnica" in md.value for md in at.markdown),
+            "Falta el bloque de interpretación leído desde reporte_eda_train.md.",
+        )
+
+        # st.pyplot serializa figuras como elementos Image en at.image; confirmar 6 gráficas (5 tab1 + 1 tab4)
+        # y 0 llamadas a st.image / use_container_width en el AST de vista_exploracion.
+        self.assertEqual(len(at.image), 6)
+        tree = ast.parse(ruta_app.read_text(encoding="utf-8"))
+        fn_exploracion = next(
+            n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "vista_exploracion"
+        )
+        llamadas_st = [
+            n.func.attr
+            for n in ast.walk(fn_exploracion)
+            if isinstance(n, ast.Call)
+            and isinstance(n.func, ast.Attribute)
+            and isinstance(n.func.value, ast.Name)
+            and n.func.value.id == "st"
+        ]
+        self.assertNotIn("image", llamadas_st)
+        self.assertEqual(llamadas_st.count("pyplot"), 6)
+        kwargs_exploracion = [
+            kw.arg for n in ast.walk(fn_exploracion) if isinstance(n, ast.Call) for kw in n.keywords
+        ]
+        self.assertNotIn("use_container_width", kwargs_exploracion)
+
+    def test_09_inferencia_con_historial_eventos(self) -> None:
+        """9. Verifica campos ev_acum_fantasma_comido y ev_ultimo_turno_evento: válidos, rechazos y equivalencia."""
+        # (a) Predicción válida con ambos campos nuevos y prioridad sobre valores asumidos
+        estado = construir_estado_base_valido()
+        estado["ev_acum_fantasma_comido"] = 2
+        estado["ev_ultimo_turno_evento"] = 30  # turno = 45
+        res = predecir_estado(estado, artefacto=self.artefacto)
+        self.assertIs(res["valido"], True, f"Errores inesperados: {res.get('errores')}")
+        self.assertEqual(res["errores"], [])
+        self.assertIn(res["clase_predicha"], {0, 1})
+
+        # (b) Rechazo si ev_ultimo_turno_evento > turno, < 1, negativo o no entero, o ev_acum_fantasma_comido inválido
+        casos_invalidos = [
+            ("ultimo_evento_mayor_que_turno", {"ev_ultimo_turno_evento": 46}, "ev_ultimo_turno_evento"),
+            ("ultimo_evento_cero", {"ev_ultimo_turno_evento": 0}, "ev_ultimo_turno_evento"),
+            ("ultimo_evento_negativo", {"ev_ultimo_turno_evento": -3}, "ev_ultimo_turno_evento"),
+            ("ultimo_evento_no_entero", {"ev_ultimo_turno_evento": 12.5}, "ev_ultimo_turno_evento"),
+            ("fantasma_comido_negativo", {"ev_acum_fantasma_comido": -1}, "ev_acum_fantasma_comido"),
+            ("fantasma_comido_no_entero", {"ev_acum_fantasma_comido": 1.5}, "ev_acum_fantasma_comido"),
+        ]
+        for nombre, cambios, token in casos_invalidos:
+            with self.subTest(caso=nombre):
+                est_bad = construir_estado_base_valido()
+                est_bad.update(cambios)
+                res_bad = predecir_estado(est_bad, artefacto=self.artefacto)
+                self.assertIs(res_bad["valido"], False)
+                self.assertIsNone(res_bad["clase_predicha"])
+                self.assertIn(token, " | ".join(res_bad["errores"]).lower())
+
+        # (c) Equivalencia exacta con valores por defecto de UI (0 y 0->None) vs campos omitidos en >= 10 filas de val.csv
+        df_val = pd.read_csv(RUTA_VAL, encoding="utf-8", low_memory=False)
+        req = self.artefacto["campos_estado_crudos_requeridos"]
+        sub = df_val.loc[df_val[req].notna().all(axis=1)].head(12)
+        self.assertGreaterEqual(len(sub), 10)
+        for _, fila in sub.iterrows():
+            est_omitido = {
+                c: (None if pd.isna(fila[c]) else (fila[c].item() if hasattr(fila[c], "item") else fila[c]))
+                for c in req
+            }
+            est_default_ui = dict(est_omitido)
+            est_default_ui["ev_acum_fantasma_comido"] = 0
+            est_default_ui["ev_ultimo_turno_evento"] = None
+
+            r_old = predecir_estado(est_omitido, artefacto=self.artefacto)
+            r_new = predecir_estado(est_default_ui, artefacto=self.artefacto)
+            self.assertIs(r_old["valido"], True)
+            self.assertIs(r_new["valido"], True)
+            self.assertEqual(r_old["clase_predicha"], r_new["clase_predicha"])
+            self.assertEqual(r_old["probabilidad_pierde_vida"], r_new["probabilidad_pierde_vida"])
+
+    def test_10_vista_prediccion_apptest_sin_excepciones(self) -> None:
+        """10. Verifica con AppTest la vista 5. Predicción y los nuevos campos opcionales."""
+        from streamlit.testing.v1 import AppTest
+
+        ruta_app = ROOT_DIR / "app" / "app_ghostpredict.py"
+        at = AppTest.from_file(str(ruta_app), default_timeout=60)
+        at.run()
+        at.sidebar.radio[0].set_value("5. Predicción")
+        at.run()
+
+        self.assertEqual(list(at.exception), [], f"Excepciones en vista 5: {at.exception}")
+        etiquetas_num = [ni.label for ni in at.number_input]
+        self.assertIn("ev_acum_fantasma_comido", etiquetas_num)
+        self.assertIn("ev_ultimo_turno_evento (0 = automático)", etiquetas_num)
+
+        # Verificar interacción con valores explícitos en la vista 5
+        ni_turno = next(ni for ni in at.number_input if ni.label == "Turno (0..179)")
+        ni_fcom = next(ni for ni in at.number_input if ni.label == "ev_acum_fantasma_comido")
+        ni_ult = next(ni for ni in at.number_input if ni.label == "ev_ultimo_turno_evento (0 = automático)")
+        ni_turno.set_value(10)
+        ni_fcom.set_value(1)
+        ni_ult.set_value(5)
+        at.run()
+        self.assertEqual(list(at.exception), [], f"Excepciones tras editar eventos en vista 5: {at.exception}")
 
 
 def main() -> int:
