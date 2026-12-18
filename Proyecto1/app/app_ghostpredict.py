@@ -758,6 +758,78 @@ def vista_evaluacion() -> None:
         st.dataframe(df_seg, use_container_width=True, hide_index=True)
 
 
+COORD_ENTIDADES_UI: tuple[tuple[str, str, str, str], ...] = (
+    ("Pac-Man", "P", "pacman_x", "pacman_y"),
+    ("Blinky", "B", "ghost_x_blinky", "ghost_y_blinky"),
+    ("Pinky", "K", "ghost_x_pinky", "ghost_y_pinky"),
+    ("Inky", "I", "ghost_x_inky", "ghost_y_inky"),
+    ("Clyde", "C", "ghost_x_clyde", "ghost_y_clyde"),
+)
+
+
+def _sincronizar_claves_coordenadas(estado: dict[str, Any]) -> None:
+    """Sincroniza las claves `pred_*` de `st.session_state` con el diccionario de estado antes de instanciar widgets."""
+    for _, _, cx, cy in COORD_ENTIDADES_UI:
+        st.session_state[f"pred_{cx}"] = int(estado[cx])
+        st.session_state[f"pred_{cy}"] = int(estado[cy])
+
+
+def _colocar_entidad_en_celda(x: int, y: int) -> None:
+    """Callback `on_click` que actualiza las coordenadas compartidas antes del rerun."""
+    entidad = st.session_state.get("pred_entidad_activa", "Pac-Man")
+    for nombre, _, cx, cy in COORD_ENTIDADES_UI:
+        if nombre == entidad:
+            st.session_state[f"pred_{cx}"] = int(x)
+            st.session_state[f"pred_{cy}"] = int(y)
+            if "pred_state" in st.session_state:
+                st.session_state["pred_state"][cx] = int(x)
+                st.session_state["pred_state"][cy] = int(y)
+            break
+
+
+def _renderizar_grilla_clics(mapa_dict: dict[str, Any]) -> None:
+    """Renderiza la grilla interactiva 15x13 de botones sincronizada con `pred_*` en `session_state`."""
+    mapa_id = str(mapa_dict["mapa_id"])
+    filas = mapa_dict["filas"]
+    alto = int(mapa_dict["alto"])
+    ancho = int(mapa_dict["ancho"])
+
+    ocupantes: dict[tuple[int, int], list[str]] = {}
+    for _, simbolo, cx, cy in COORD_ENTIDADES_UI:
+        pos = (int(st.session_state[f"pred_{cx}"]), int(st.session_state[f"pred_{cy}"]))
+        ocupantes.setdefault(pos, []).append(simbolo)
+
+    st.radio(
+        "Entidad activa a colocar",
+        [nombre for nombre, _, _, _ in COORD_ENTIDADES_UI],
+        horizontal=True,
+        key="pred_entidad_activa",
+    )
+    st.caption("Leyenda: `P`=Pac-Man, `B`=Blinky, `K`=Pinky, `I`=Inky, `C`=Clyde, `·`=libre, `#`=pared (deshabilitada).")
+
+    for y in range(alto):
+        fila_str = filas[y]
+        cols = st.columns(ancho)
+        for x in range(ancho):
+            es_pared = fila_str[x] == "#"
+            if es_pared:
+                etiqueta = "#"
+                tipo = "secondary"
+            else:
+                sims = ocupantes.get((x, y), [])
+                etiqueta = "".join(sims) if sims else "·"
+                tipo = "primary" if sims else "secondary"
+            cols[x].button(
+                etiqueta,
+                key=f"grid_{mapa_id}_{x}_{y}",
+                disabled=es_pared,
+                type=tipo,
+                on_click=_colocar_entidad_en_celda,
+                args=(x, y),
+                width="stretch",
+            )
+
+
 def _inicializar_estado_prediccion(val_sample: pd.Series) -> dict[str, Any]:
     return {
         "mapa_id": str(val_sample["mapa_id"]),
@@ -809,11 +881,13 @@ def vista_prediccion() -> None:
     if "pred_state" not in st.session_state:
         fila_ini = val_df.dropna(subset=["pacman_x", "pacman_y", "ghost_x_blinky", "ghost_y_blinky"]).iloc[0]
         st.session_state["pred_state"] = _inicializar_estado_prediccion(fila_ini)
+        _sincronizar_claves_coordenadas(st.session_state["pred_state"])
 
     b1, b2, b3 = st.columns(3)
     if b1.button("Cargar estado válido de ejemplo (`val`)"):
         validos = val_df.dropna(subset=["pacman_x", "pacman_y", "vidas", "comida_restante", "pildoras_restantes", "dist_comida", "prob_mov_fantasma", "agresividad", "ghost_x_blinky", "ghost_y_blinky", "ghost_x_pinky", "ghost_y_pinky", "ghost_x_inky", "ghost_y_inky", "ghost_x_clyde", "ghost_y_clyde"])
         st.session_state["pred_state"] = _inicializar_estado_prediccion(validos.sample(1).iloc[0])
+        _sincronizar_claves_coordenadas(st.session_state["pred_state"])
     if b2.button("Escenario de alto riesgo (fantasma cerca)"):
         st.session_state["pred_state"].update(
             {
@@ -839,10 +913,14 @@ def vista_prediccion() -> None:
                 "ev_ultimo_turno_evento": 0,
             }
         )
+        _sincronizar_claves_coordenadas(st.session_state["pred_state"])
     if b3.button("Simular estado inválido (prueba pared `#`)"):
         st.session_state["pred_state"].update({"pacman_x": 0, "pacman_y": 0})
+        _sincronizar_claves_coordenadas(st.session_state["pred_state"])
 
     st_data = st.session_state["pred_state"]
+    if "pred_pacman_x" not in st.session_state:
+        _sincronizar_claves_coordenadas(st_data)
 
     col_izq, col_der = st.columns([1.15, 1.0])
 
@@ -870,16 +948,16 @@ def vista_prediccion() -> None:
 
         st.markdown("**Pac-Man (`x`: 0..14, `y`: 0..12)**")
         cp1, cp2, cp3 = st.columns(3)
-        st_data["pacman_x"] = int(cp1.number_input("pacman_x", min_value=-2, max_value=20, value=int(st_data["pacman_x"])))
-        st_data["pacman_y"] = int(cp2.number_input("pacman_y", min_value=-2, max_value=20, value=int(st_data["pacman_y"])))
+        st_data["pacman_x"] = int(cp1.number_input("pacman_x", min_value=-2, max_value=20, step=1, key="pred_pacman_x"))
+        st_data["pacman_y"] = int(cp2.number_input("pacman_y", min_value=-2, max_value=20, step=1, key="pred_pacman_y"))
         dirs = ["N", "S", "O", "E"]
         st_data["direccion"] = cp3.selectbox("direccion Pac-Man", dirs, index=dirs.index(st_data["direccion"]))
 
         st.markdown("**Fantasmas (pueden compartir coordenadas `(x, y)`)**")
         for g in FANTASMAS:
             cg1, cg2, cg3, cg4 = st.columns(4)
-            st_data[f"ghost_x_{g}"] = int(cg1.number_input(f"{g.capitalize()} x", min_value=-2, max_value=20, value=int(st_data[f"ghost_x_{g}"])))
-            st_data[f"ghost_y_{g}"] = int(cg2.number_input(f"{g.capitalize()} y", min_value=-2, max_value=20, value=int(st_data[f"ghost_y_{g}"])))
+            st_data[f"ghost_x_{g}"] = int(cg1.number_input(f"{g.capitalize()} x", min_value=-2, max_value=20, step=1, key=f"pred_ghost_x_{g}"))
+            st_data[f"ghost_y_{g}"] = int(cg2.number_input(f"{g.capitalize()} y", min_value=-2, max_value=20, step=1, key=f"pred_ghost_y_{g}"))
             st_data[f"direccion_fantasma_{g}"] = cg3.selectbox(f"{g.capitalize()} dir", dirs, index=dirs.index(st_data[f"direccion_fantasma_{g}"]))
             ests = ["normal", "vulnerable"]
             st_data[f"estado_fantasma_{g}"] = cg4.selectbox(f"{g.capitalize()} estado", ests, index=ests.index(st_data[f"estado_fantasma_{g}"]))
@@ -921,6 +999,9 @@ def vista_prediccion() -> None:
         fig_tab = dibujar_tablero_maze(mapas_dict[st_data["mapa_id"]], st_data["pacman_x"], st_data["pacman_y"], fantasmas_pos)
         st.pyplot(fig_tab, width="stretch")
         plt.close(fig_tab)
+
+        with st.expander("Colocar en el tablero (clic)", expanded=True):
+            _renderizar_grilla_clics(mapas_dict[st_data["mapa_id"]])
 
         st.subheader("Resultado de inferencia (modelo persistido)")
         estado_inferencia = dict(st_data)

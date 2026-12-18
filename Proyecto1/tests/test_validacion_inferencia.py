@@ -477,6 +477,79 @@ class TestValidacionEInferenciaGhostPredict(unittest.TestCase):
         at.run()
         self.assertEqual(list(at.exception), [], f"Excepciones tras editar eventos en vista 5: {at.exception}")
 
+    def test_11_vista_prediccion_grilla_clics(self) -> None:
+        """11. Verifica grilla de clics en vista 5: sin excepciones, paredes disabled, sync y predicción idéntica."""
+        from streamlit.testing.v1 import AppTest
+
+        ruta_app = ROOT_DIR / "app" / "app_ghostpredict.py"
+
+        # (a) Carga sin excepciones
+        at_click = AppTest.from_file(str(ruta_app), default_timeout=60)
+        at_click.run()
+        at_click.sidebar.radio[0].set_value("5. Predicción")
+        at_click.run()
+        self.assertEqual(list(at_click.exception), [], f"Excepciones al cargar vista 5: {at_click.exception}")
+
+        # Fijar escenario determinista en M01 antes de probar clics
+        btn_riesgo = next(b for b in at_click.button if "Escenario de alto riesgo" in b.label)
+        btn_riesgo.click()
+        at_click.run()
+        self.assertEqual(list(at_click.exception), [])
+
+        # (c) Las celdas pared '#' están deshabilitadas y tienen key única por mapa y celda
+        btn_pared = next(b for b in at_click.button if b.key == "grid_M01_0_0")
+        self.assertTrue(btn_pared.disabled)
+        self.assertEqual(btn_pared.label, "#")
+
+        # (b) Clic en celda transitable (5, 3) para Pac-Man y (7, 3) para Blinky
+        btn_walk_pac = next(b for b in at_click.button if b.key == "grid_M01_5_3")
+        self.assertFalse(btn_walk_pac.disabled)
+        btn_walk_pac.click()
+        at_click.run()
+        self.assertEqual(list(at_click.exception), [])
+        self.assertEqual(next(n.value for n in at_click.number_input if n.key == "pred_pacman_x"), 5)
+        self.assertEqual(next(n.value for n in at_click.number_input if n.key == "pred_pacman_y"), 3)
+        self.assertIn("P", next(b for b in at_click.button if b.key == "grid_M01_5_3").label)
+
+        radio_ent = next(r for r in at_click.radio if r.key == "pred_entidad_activa")
+        radio_ent.set_value("Blinky")
+        at_click.run()
+        next(b for b in at_click.button if b.key == "grid_M01_7_3").click()
+        at_click.run()
+        self.assertEqual(list(at_click.exception), [])
+        self.assertEqual(next(n.value for n in at_click.number_input if n.key == "pred_ghost_x_blinky"), 7)
+        self.assertEqual(next(n.value for n in at_click.number_input if n.key == "pred_ghost_y_blinky"), 3)
+        self.assertIn("B", next(b for b in at_click.button if b.key == "grid_M01_7_3").label)
+
+        # (d) Predicción por clic idéntica a ingresar las mismas coordenadas vía number_input
+        at_num = AppTest.from_file(str(ruta_app), default_timeout=60)
+        at_num.run()
+        at_num.sidebar.radio[0].set_value("5. Predicción")
+        at_num.run()
+        next(b for b in at_num.button if "Escenario de alto riesgo" in b.label).click()
+        at_num.run()
+        next(n for n in at_num.number_input if n.key == "pred_pacman_x").set_value(5)
+        next(n for n in at_num.number_input if n.key == "pred_pacman_y").set_value(3)
+        next(n for n in at_num.number_input if n.key == "pred_ghost_x_blinky").set_value(7)
+        next(n for n in at_num.number_input if n.key == "pred_ghost_y_blinky").set_value(3)
+        at_num.run()
+        self.assertEqual(list(at_num.exception), [])
+
+        prob_click = float(next(m.value for m in at_click.metric if m.label == "Probabilidad pierde_vida = 1").rstrip("%"))
+        prob_num = float(next(m.value for m in at_num.metric if m.label == "Probabilidad pierde_vida = 1").rstrip("%"))
+        clase_click = next(m.value for m in at_click.metric if m.label == "Clase predicha")
+        clase_num = next(m.value for m in at_num.metric if m.label == "Clase predicha")
+        self.assertEqual(prob_click - prob_num, 0.0)
+        self.assertEqual(clase_click, clase_num)
+        self.assertIn("B", next(b for b in at_num.button if b.key == "grid_M01_7_3").label)
+
+        # Confirmar ausencia de use_container_width en vista_prediccion y auxiliares
+        tree = ast.parse(ruta_app.read_text(encoding="utf-8"))
+        for fname in ("vista_prediccion", "_renderizar_grilla_clics"):
+            fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == fname)
+            kwargs_fn = [kw.arg for n in ast.walk(fn) if isinstance(n, ast.Call) for kw in n.keywords]
+            self.assertNotIn("use_container_width", kwargs_fn)
+
 
 def main() -> int:
     print("=" * 80)
