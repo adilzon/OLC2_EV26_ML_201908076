@@ -263,6 +263,8 @@ La función determinista `construir_features` (reutilizada sin cambios en `train
 3. **Topología de celda en el mapa (4):** `vecinos_transitables_mapa`, `en_callejon_sin_salida`, `en_corredor`, `en_interseccion`.
 4. **Recursos, manejo limpio de `-1` e historia hasta `t` (8):** `prop_comida_restante`, `sin_comida`, `sin_pildoras`, `dist_comida_pos`, `dist_pildora_pos` (reemplazando `-1` por `NaN` junto a su indicador binario), `turnos_desde_ultimo_evento`, `tasa_comida_por_turno`, `tasa_muertes_por_turno`.
 
+- **Política para estados sin fantasmas normales o vulnerables:** el caso sin fantasmas vulnerables es el habitual (`poder_activo = 0`, `tiempo_poder = 0` y ningún `estado_fantasma_*` en `'vulnerable'`), mientras que el caso sin fantasmas normales ocurre cuando todos los fantasmas están `'vulnerable'` (`num_fantasmas_normales = 0`). En ambos casos, las distancias al grupo vacío (`dist_bfs_min_vulnerable` o `dist_bfs_min_normal`) quedan como `NaN` sin emitir `RuntimeWarning` y se imputan dentro del `Pipeline` con la mediana calculada solo en `train`; `num_fantasmas_normales`, `estado_fantasma_*`, `poder_activo` y `tiempo_poder` conservan la señal de estado y composición del grupo.
+
 ### 5.3 Exclusiones anti-fuga y selección cuantitativa en `train`
 
 - **Excluidas obligatorias (19):** fuga futura (`turnos_finales`, `puntuacion_final`, `vidas_finales`, `resultado_final`), identificadores (`partida_id`, `codigo_sesion`, `semilla_simulacion`), metadatos sintéticos sin efecto causal (`tema_visual`, `volumen`, `resolucion`, `control`, `ruido_aleatorio`, `idioma`), varianza cero (`vidas_iniciales`, `ev_acum_victoria`, `ev_turno_victoria`) y representaciones crudas reemplazadas (`dist_comida`, `dist_pildora`, `ev_ultimo_turno_evento`).

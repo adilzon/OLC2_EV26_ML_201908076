@@ -14,6 +14,7 @@
 
 - **Validación contra `dist_min_registrada` del simulador:** coincidencia exacta en **95.62%** (4,116 discrepancias corresponden al ruido de medición alterada del simulador; correlación con objetivo: `dist_bfs_min_todos` = `-0.4628` vs `dist_min_registrada` = `-0.4652`).
 - **Manejo de coordenadas inválidas (`NA`):** cuando Pac-Man o un fantasma tiene coordenada faltante/fuera de celda `.`, ambas distancias (`Manhattan` y `BFS`) quedan como `NaN` para imputación mediana exclusiva en `train`.
+- **Estados sin fantasmas de cierto tipo (`normal` / `vulnerable`):** el caso sin fantasmas vulnerables es el habitual (`poder_activo = 0`, `tiempo_poder = 0` y ningún `estado_fantasma_*` en `'vulnerable'`), mientras que el caso sin fantasmas normales ocurre cuando todos los fantasmas están `'vulnerable'` (`num_fantasmas_normales = 0`). En ambos escenarios, `dist_bfs_min_vulnerable` o `dist_bfs_min_normal` quedan como `NaN` (sin emitir `RuntimeWarning`) y se imputan con la mediana calculada solo con datos de `train`; las variables `num_fantasmas_normales`, `estado_fantasma_*`, `poder_activo` y `tiempo_poder` conservan la señal de que ese grupo está vacío.
 
 ## 2. Inventario de variables nuevas y exclusiones
 

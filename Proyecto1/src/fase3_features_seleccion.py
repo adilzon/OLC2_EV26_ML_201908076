@@ -240,6 +240,25 @@ def _lookup_vecinos_vectorizado(
     return out
 
 
+def _nan_reduce_filas(arr: np.ndarray, func: Any) -> np.ndarray:
+    """Aplica `func(..., axis=1)` solo en filas con al menos un valor no-NaN; las demás quedan en NaN."""
+    out = np.full(arr.shape[0], np.nan, dtype=np.float64)
+    filas_validas = ~np.isnan(arr).all(axis=1)
+    if filas_validas.any():
+        out[filas_validas] = func(arr[filas_validas], axis=1)
+    return out
+
+
+def _nanmin_seguro(arr: np.ndarray) -> np.ndarray:
+    """Calcula `np.nanmin` por fila sin emitir RuntimeWarning cuando toda la fila es NaN."""
+    return _nan_reduce_filas(arr, np.nanmin)
+
+
+def _nanmean_seguro(arr: np.ndarray) -> np.ndarray:
+    """Calcula `np.nanmean` por fila sin emitir RuntimeWarning cuando toda la fila es NaN."""
+    return _nan_reduce_filas(arr, np.nanmean)
+
+
 def construir_features(df: pd.DataFrame, geometria: dict[str, Any]) -> pd.DataFrame:
     """Transformación determinista y sin fuga de características aplicada igual en train/val/test/inferencia.
 
@@ -290,12 +309,11 @@ def construir_features(df: pd.DataFrame, geometria: dict[str, Any]) -> pd.DataFr
     bfs_normales = np.where(normal_mask, bfs_mat, np.nan)
     bfs_vulnerables = np.where(vuln_mask, bfs_mat, np.nan)
 
-    with np.errstate(all="ignore"):
-        out["dist_bfs_min_todos"] = np.nanmin(bfs_mat, axis=1)
-        out["dist_manhattan_min_todos"] = np.nanmin(man_mat, axis=1)
-        out["dist_bfs_media_todos"] = np.nanmean(bfs_mat, axis=1)
-        out["dist_bfs_min_normal"] = np.nanmin(bfs_normales, axis=1)
-        out["dist_bfs_min_vulnerable"] = np.nanmin(bfs_vulnerables, axis=1)
+    out["dist_bfs_min_todos"] = _nanmin_seguro(bfs_mat)
+    out["dist_manhattan_min_todos"] = _nanmin_seguro(man_mat)
+    out["dist_bfs_media_todos"] = _nanmean_seguro(bfs_mat)
+    out["dist_bfs_min_normal"] = _nanmin_seguro(bfs_normales)
+    out["dist_bfs_min_vulnerable"] = _nanmin_seguro(bfs_vulnerables)
 
     out["brecha_pared_min_todos"] = out["dist_bfs_min_todos"] - out["dist_manhattan_min_todos"]
     out["num_fantasmas_normales"] = normal_mask.sum(axis=1).astype(np.int64)
